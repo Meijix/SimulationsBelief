@@ -320,7 +320,7 @@ def _literals(values: Dict[Hashable, int]) -> List[str]:
     return out
 
 
-CONNECTIVES = {"atom": 2, "bot": 1, "not": 2, "and": 3, "or": 3, "imp": 3, "K": 3, "B": 3}
+CONNECTIVES = {"atom": 2, "bot": 1, "top": 1, "not": 2, "and": 3, "or": 3, "imp": 3, "K": 3, "B": 3}
 
 
 def formula_problems(phi) -> List[str]:
@@ -340,6 +340,8 @@ def formula_text(phi) -> str:
         return str(phi[1])
     if tag == "bot":
         return "⊥"
+    if tag == "top":
+        return "⊤"
     if tag == "not":
         return "¬" + formula_text(phi[1])
     if tag in ("K", "B"):
@@ -800,7 +802,9 @@ def describe_revisions(result: UpdateModel) -> str:
 # to it as to a model; in the other direction the Kripke action model must be
 # proper, and nodes are the classes (agent, {events}).
 # --------------------------------------------------------------------------- #
-TOP: Formula = ("not", ("bot",))
+# Verum, the precondition of an event that asks nothing. It is the core's own
+# constant (``semantics.evaluate``), so a "top" typed in the GUI is this value.
+TOP: Formula = ("top",)
 
 
 class RelationalAction(NamedTuple):
@@ -994,7 +998,7 @@ def describe_relational_action(rel: RelationalAction) -> str:
     lines = [f"Kripke action model: {len(rel.frame.worlds)} events"]
     for e in sorted(rel.frame.worlds, key=str):
         pre = rel.pre.get(e, TOP)
-        parts = [f"pre {formula_text(pre)}" if pre != TOP else "pre ⊤"]
+        parts = [f"pre {formula_text(pre)}"]
         if rel.post.get(e):
             parts.append("post " + ", ".join(_literals(rel.post[e])))
         confused = []

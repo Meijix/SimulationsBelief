@@ -16,7 +16,10 @@ formula. They differ from a Kripke valuation only where NU fails
 Formulas are plain tuples, shared with ``assignment.py``:
 
     ("atom", P) | ("bot",) | ("imp", f, g) | ("K", a, f) | ("B", a, f)
-    sugar: ("not", f), ("and", f, g), ("or", f, g)
+    sugar: ("top",), ("not", f), ("and", f, g), ("or", f, g)
+
+``("top",)`` is verum, the abbreviation ``⊤ := ⊥ → ⊥``: true at every point,
+as ``("bot",)`` is false at every point.
 
 :func:`evaluate` is the one recursion over the connectives; each semantics
 supplies its atom test and its modal successor sets.
@@ -54,6 +57,8 @@ def evaluate(
         return atom(point, formula[1])
     if tag == "bot":
         return False
+    if tag == "top":
+        return True
     if tag == "imp":
         return (not evaluate(formula[1], point, atom, successors)) or evaluate(
             formula[2], point, atom, successors

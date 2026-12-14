@@ -14,7 +14,7 @@ Kripke valuation is not representable). Theory and examples: docs/08.
 
 Formulas are plain tuples, shared with ``semantics.py``: ``("atom", P)``,
 ``("bot",)``, ``("imp", f, g)``, ``("B", a, f)``, ``("K", a, f)``, and the sugar
-``("not", f)``, ``("and", f, g)``, ``("or", f, g)``.
+``("top",)``, ``("not", f)``, ``("and", f, g)``, ``("or", f, g)``.
 """
 
 from __future__ import annotations
