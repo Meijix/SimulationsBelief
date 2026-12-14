@@ -42,7 +42,7 @@
 \newtheorem{definition}{Definition}[section]
 
 \title{Simulations of Simplicial Actions for Distributed Protocols}
-\author{Natalia Meija Bautista, Philip Sink}
+\author{Natalia Edith Mejía Bautista, Philip Sink}
 \date{}
 
 \newcommand{\rr}{\mathbb{R}}
@@ -75,6 +75,23 @@
 
 %a better set-minus%
 \usepackage{amssymb,tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{listings}
+\lstset{language=Python,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,frame=single,framerule=0.3pt,xleftmargin=6pt,xrightmargin=6pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.6}
+\renewcommand{\textfraction}{.1}
+\definecolor{cA}{HTML}{0072B2}
+\definecolor{cB}{HTML}{D55E00}
+\definecolor{cC}{HTML}{009E73}
+\tikzset{
+  pbox/.style={draw=black,fill=gray!12,rounded corners=2pt,line width=.6pt,minimum height=7mm,inner sep=4pt,font=\small,align=center},
+  pboxdark/.style={draw=black,fill=gray!35,rounded corners=2pt,line width=.6pt,minimum height=7mm,inner sep=4pt,font=\small,align=center},
+  parrow/.style={-{Stealth[length=2.2mm]},line width=.8pt},
+  world/.style={circle,draw=black,fill=white,line width=.7pt,minimum size=7mm,inner sep=0pt,font=\footnotesize},
+}
 
 \newcommand{\mysetminusD}{\hbox{\tikz{\draw[line width=0.6pt,line cap=round] (3pt,0) -- (0,6pt);}}}
 \newcommand{\mysetminusT}{\mysetminusD}
@@ -345,7 +362,7 @@ S_{\N} &:= \{F \subseteq N_{\N} \: : \: \bigcap_{n \in F} e(n) \neq \emptyset\}
 			\end{center}
 		\end{figure}
 	
-	Figure \ref{fgr:SimpEx0} represents a knowledge cmplex. In this simplicial complex, there are three facets, namely $\{a_1,b_1,c_1\}$, $\{a_1,b_1,c_0\}$, and $\{a_0,b_0,c_0\}$. The Hasse diagram of this complex is shown in Figure \ref{fgr:HasseEx1}.
+	Figure \ref{fgr:SimpEx0} represents a knowledge complex. In this simplicial complex, there are three facets, namely $\{a_1,b_1,c_1\}$, $\{a_1,b_1,c_0\}$, and $\{a_0,b_0,c_0\}$. The Hasse diagram of this complex is shown in Figure \ref{fgr:HasseEx1}.
 	
 		\begin{figure}\begin{center}
 			\includegraphics[scale=.4]{HasseExample0.4.png}\end{center}
@@ -366,7 +383,7 @@ S_{\N} &:= \{F \subseteq N_{\N} \: : \: \bigcap_{n \in F} e(n) \neq \emptyset\}
 	\caption{A Hasse diagram for the simplicial complex shown in Figure \ref{fgr:SimpEx0.1}. The highest nodes are the three facets, and the nodes at the base are the singletons.}\label{fgr:HasseEx2}
 \end{figure}
 
-	Sometimes, we will draw Hasse diagrams with only the faces and singletons. This is especially important in cases with dozens or more facets, or more than 4 or 5 agents, due to the combinatorial explosion in the number of faces. In this case, we refer to these as \defin{restricted} Hasse diagrams. Figure \ref{HasseEx2} drawn as a restricted diagram is given in Figure \ref{HasseEx3}.
+	Sometimes, we will draw Hasse diagrams with only the facets and singletons. This is especially important in cases with dozens or more facets, or more than 4 or 5 agents, due to the combinatorial explosion in the number of faces. In this case, we refer to these as \defin{restricted} Hasse diagrams. Figure \ref{fgr:HasseEx2} drawn as a restricted diagram is given in Figure \ref{fgr:HasseEx3}.
 	
 	\draft{We need the simplified Hasse Diagrams here.}
 	
@@ -377,57 +394,348 @@ S_{\N} &:= \{F \subseteq N_{\N} \: : \: \bigcap_{n \in F} e(n) \neq \emptyset\}
 	
 	\section{Code} \label{sec:code}
 	
+	The simulations are written in Python, as a small library in which each mathematical object of Section \ref{sec:back} has its own module. On top of the library there is a logical layer, some drawing tools, and a browser interface. The code is open source \cite{SimulationsBeliefCode} and is available at \url{https://github.com/Meijix/SimulationsBelief}. In this section we explain how each definition becomes a data structure, and which functions take a model from its relational form to its simplicial form. Table \ref{tbl:modules} lists the modules for readers who want to follow along in the source. Figure \ref{fgr:pipeline} shows the whole chain.
+
+	\begin{figure}[htbp]\begin{center}
+	\resizebox{\textwidth}{!}{\begin{tikzpicture}[node distance=6mm and 14mm]
+	  \node[pbox] (s) {seeds\\[-1pt]\scriptsize edges per agent};
+	  \node[pbox,right=of s] (r) {relational model\\[-1pt]\scriptsize \texttt{RelationalFrame}, \texttt{KnowledgeBeliefFrame}};
+	  \node[pbox,right=of r] (p) {proper model\\[-1pt]\scriptsize $|W|$ copies, one agent skewed};
+	  \node[pboxdark,right=of p] (c) {simplicial model\\[-1pt]\scriptsize \texttt{SimplicialBeliefModel}};
+	  \node[pbox,right=of c] (d) {figures\\[-1pt]\scriptsize 2D, 3D, Hasse};
+	  \draw[parrow] (s) -- node[above,font=\scriptsize]{closures} (r);
+	  \draw[parrow] (r) -- node[above,font=\scriptsize]{\texttt{to\_proper}} (p);
+	  \draw[parrow] (p) -- node[above,font=\scriptsize]{$f$ = \texttt{to\_simplicial}} (c);
+	  \draw[parrow] (c) -- node[above,font=\scriptsize]{\texttt{show}, \texttt{hasse.show}} (d);
+	  \node[pbox,above=9mm of r] (v) {valuation $v$\\[-1pt]\scriptsize atom $\mapsto$ worlds};
+	  \node[pbox,above=9mm of c] (L) {assignment $L$\\[-1pt]\scriptsize values 1 / 0 / 2 on nodes};
+	  \draw[parrow] (v) -- node[above,font=\scriptsize]{\texttt{assignment\_from\_model}} (L);
+	  \draw[parrow,dashed] (v) -- (r); \draw[parrow,dashed] (L) -- (c);
+	\end{tikzpicture}}
+	\end{center}
+	\caption{The pipeline. The three input cases of Section \ref{sec:input} differ only in the first step, that is, in which seeds are given and which closures run. The proper step is skipped when the model is already proper. The logical layer runs along the top, where a Kripke valuation on the worlds becomes an assignment on the nodes. An action takes a simplicial model and gives back another one, so it enters at the fourth box and leaves from it.}\label{fgr:pipeline}
+	\end{figure}
+	
+	\begin{table}[htbp]
+		\begin{center}
+			\small
+			\begin{tabular}{p{5.0cm}p{3.4cm}p{5.8cm}}
+				\hline
+				Object of Section \ref{sec:back} & Module & Role \\
+				\hline
+				Relational model for knowledge & \texttt{relational\_frame} & frames, closures, axiom checks \\
+				Relational model for belief and knowledge & \texttt{knowledge\_belief} & the pair $(R_a,Q_a)_{a\in Ag}$ and the three input cases \\
+				Proper relational model & \texttt{properness} & properness test, distinguished agent, copy-and-skew \\
+				Simplicial model for belief & \texttt{simplicial} & nodes, facets, $S_a$, the translation $f$ \\
+				Simplicial actions, for knowledge, belief, and belief with revision & \texttt{simplicial\_actions} & action models and the three products $M[A]$, $M[A]_B$, $M[A]_{BR}$ \\
+				Assignment $L:N\rightarrow 3^{\mathfrak{P}}$ and $\models$ & \texttt{assignment} & vertex-based valuations and formula evaluation \\
+				Valuation $v:\mathfrak{P}\rightarrow 2^W$ and $\models$ & \texttt{semantics} & Kripke valuations and the bridge to facets \\
+				Face lattice & \texttt{hasse} & Hasse diagrams, full or restricted \\
+				Figures & \texttt{visualization} & 2D and 3D pictures of frames and complexes \\
+				Interface & \texttt{gui} & web interface over the whole pipeline \\
+				\hline
+			\end{tabular}
+			\caption{The definitions of Section \ref{sec:back} and the modules that implement them.}\label{tbl:modules}
+		\end{center}
+	\end{table}
+	
+	\subsection{Architecture and Data Representation}
+	
+	The library keeps structure and logic apart. A relational model starts as a \emph{frame}, which has a set of agents, a set of worlds, and one set of directed edges per agent, where an edge $(w,u)$ means ``$w$ accesses $u$''. Agents and worlds are just names, and the code never looks inside them. This is what later lets the proper model use pairs $(w,\text{copy})$ as worlds without any special case. A frame cannot be changed once it is built, and building it runs the checks of its logic. Therefore, if a frame exists, it satisfies its axioms.
+	
+	A relational model for belief and knowledge is a pair of frames over the same agents and worlds. One frame holds the relations $R_a$ and the other holds the relations $Q_a$. The constructor checks the four conditions of Section \ref{sec:back}, namely that each $R_a$ is an equivalence relation, that each $Q_a$ is transitive and Euclidean, that $Q_a\subseteq R_a$, and that $Q_a$ is constant on the classes of $R_a$. Whether $Q_a$ must also be serial depends on one switch, which turns Axiom \textsf{D} on or off. The switch is fixed when the model is created and travels with it through the whole pipeline. When \textsf{D} is on, the belief logic is \textsf{KD45}. When it is off, the logic is \textsf{K45}, and there may be worlds where an agent considers no world possible. This is the only place where that choice is made, since every later step reads the switch instead of deciding on its own.
+	
+	A simplicial model for belief follows Section \ref{sec:back} directly. A node is a pair (agent, knowledge class), where the agent is the colour of the node and the class is the set of worlds that the agent cannot tell apart. A facet is a set of nodes with one node per agent. The complex $S$ is a set of facets, and each $S_a$ is a subset of $S$. A complex can come from a relational model, through the translation of Section \ref{sec:transl}, or it can be declared by hand from nodes, facets and the family $(S_a)_{a\in Ag}$, with no relational model behind it. The second way is how the examples of \cite{SimpBelRev} that start as complexes enter the code. In both cases the constructor checks that each $S_a$ is a subcomplex of $S$. If Axiom \textsf{D} is declared, it also checks that no node is an \emph{isolated perspective}, that is, a node in no facet of its agent's $S_a$, because at such a node the agent believes everything. When a complex is declared by hand, the switch is read off the geometry, so a complex with an isolated perspective is a \textsf{K45} complex.
+	
+	\subsection{Input and Closures}\label{sec:input}
+	
+	Writing a full \textsf{S5} or \textsf{KD45} relation by hand takes long, and it is easy to forget an edge. For this reason the entry points accept \emph{seeds}. A seed is any set of edges per agent, and it need not be reflexive, serial, transitive or Euclidean, because a closure operator adds the missing edges. In this way the user writes only the edges that carry information, and the code fills in the rest. There are three closures, one per logic.
+	\begin{itemize}
+		\item The \textsf{S5} closure is the smallest equivalence relation that contains the seed.
+		\item The \textsf{K45} closure is the smallest transitive and Euclidean relation that contains the seed.
+		\item The \textsf{KD45} closure is the \textsf{K45} closure plus a reflexive loop at every world left without a successor.
+	\end{itemize}
+	An agent with no seed at all is an error, and the code never fills it in silently.
+	
+	The input can arrive in three ways, which we call \emph{cases}. Each case has its own route to a valid model for belief and knowledge.
+	\begin{enumerate}[label=Case \arabic*., leftmargin=*]
+		\item \textbf{Beliefs only.} Only the $Q_a$ are given. Each seed is closed under \textsf{KD45}, or under \textsf{K45}, and then $R_a$ is \emph{induced} as the equivalence closure of the closed $Q_a$. The result is always valid. Indeed, a transitive Euclidean $Q_a$ sits inside its own equivalence closure, and it is constant on the induced classes, because inside one connected component every world ends up pointing at the same cluster.
+		\item \textbf{Knowledge and belief.} Both $R_a$ and $Q_a$ are given. First the knowledge seeds are closed under \textsf{S5}, and then each belief seed is closed \emph{inside} the resulting classes. The two conditions $Q_a\subseteq R_a$ and constancy on classes leave only one shape for $Q_a$. For each class $C$ there is a non-empty set $B_a(C)\subseteq C$ such that $Q_a(w)=B_a(C)$ for every $w\in C$. If the seed has edges that start in $C$ and end in $C$, then $B_a(C)$ is the set of their targets. If the seed points outside $C$, it is rejected, because no valid $Q_a$ can contain it. If the seed says nothing about $C$, the default is $B_a(C)=C$. We call this convention \emph{silence means believe what you know}. It adds no opinion beyond the knowledge already given. The other option is to leave the class without beliefs, which is legal in \textsf{K45}. The code offers this option only when the user asks for it, because an agent that believes everything should never appear by accident.
+		\item \textbf{Knowledge only.} Only the $R_a$ are given, so the model is a relational model for knowledge. When belief is needed later, we take $Q_a=R_a$, which is the same convention as above applied to every class. Belief then coincides with knowledge, and each $S_a$ is the whole complex.
+	\end{enumerate}
+	Table \ref{tbl:cases} sums up the three cases.
+	
+	\begin{table}[htbp]
+		\begin{center}
+			\small
+			\begin{tabular}{p{3.1cm}p{2.6cm}p{4.3cm}p{4.6cm}}
+				\hline
+				Case & What is given & What the closure does & What the code supplies \\
+				\hline
+				1. Beliefs only & seeds for $Q_a$ & \textsf{KD45} or \textsf{K45} closure of each $Q_a$ & $R_a$ induced as the equivalence closure of $Q_a$ \\
+				2. Knowledge and belief & seeds for $R_a$ and $Q_a$ & \textsf{S5} closure of $R_a$, then $Q_a$ closed inside its classes & $B_a(C)=C$ on every class the seed says nothing about \\
+				3. Knowledge only & seeds for $R_a$ & \textsf{S5} closure of $R_a$ & $Q_a=R_a$ when belief is needed \\
+				\hline
+			\end{tabular}
+			\caption{The three input cases, with what the user writes and what the code fills in.}\label{tbl:cases}
+		\end{center}
+	\end{table}
+	
+	\subsection{Properness and the Translation}\label{sec:transl}
+	
+	The translation needs a proper model, and the code enforces this. A non-proper input is refused, so the code never builds a complex that merges two worlds. Properness is implemented as in \cite{Bjorndahl2024}, where a model is proper when no two \emph{distinct} worlds are related by every agent at once. We use this form instead of the test $|\bigcap_a [w]_a|=1$ of Section \ref{sec:back}. The two forms agree only on reflexive relations, and on the knowledge relations, which are equivalence relations, they are the same test. The check returns the offending pairs, so the user can see \emph{which} worlds are confused by everybody.
+	
+	A non-proper model is made proper with the construction of Section \ref{sec:back}, in its finite form. Let $\N$ be a model with $n$ worlds, and fix a numbering $g:W\rightarrow\{0,\ldots,n-1\}$ and a distinguished agent $i$. The construction has three steps.
+	\begin{enumerate}
+		\item The new worlds are the pairs $(w,u)$ with $w,u\in W$. These are $n$ copies of $W$, one per $u$.
+		\item For every agent $a\neq i$ and every edge $(w,w')$ of $R_a$, and of $Q_a$, add the edge $((w,u),(w',u))$ in every copy $u$. The other agents stay inside their copy.
+		\item For the distinguished agent $i$ and every edge $(w,w')$, add $((w,u),(w',u'))$ with $g(u')=g(u)-g(w)+g(w') \pmod n$. The distinguished agent jumps between copies.
+	\end{enumerate}
+	The map $(w,u)\mapsto w$ preserves every $R_a$ and $Q_a$ in both directions, so each copy of a world satisfies the same formulas as the world it comes from. Moreover, the relation of $i$ never agrees with the relation of another agent on two distinct worlds, and therefore the new model is proper. Figure \ref{fgr:skew} shows the construction on a small model, as the code draws it.
+
+	\begin{figure}[htbp]\begin{center}
+	\begin{minipage}[c]{.36\textwidth}\centering
+	\includegraphics[width=\linewidth]{figures/skew_general.png}
+	\end{minipage}\hfill
+	\begin{minipage}[c]{.08\textwidth}\centering $\Longrightarrow$\end{minipage}\hfill
+	\begin{minipage}[c]{.5\textwidth}\centering
+	\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{figures/skew_proper.png}
+	\end{minipage}
+	\end{center}
+	\caption{Copy and skew on a model with two agents and three worlds, drawn by the code. On the left, $a$ confuses $w_1$ and $w_2$, and $b$ confuses everything. So $w_1$ and $w_2$ are confused by both agents, and the model is not proper. On the right, the nine worlds $(w,u)$ of the proper model. Agent $a$ is the distinguished agent, since it has fewer edges. The edges of $b$ join worlds of the same copy $u$. The three edges of $a$ jump from copy to copy. They join $(w_1,w_1)$ to $(w_2,w_2)$, $(w_1,w_2)$ to $(w_2,w_3)$, and $(w_1,w_3)$ to $(w_2,w_1)$. No two distinct worlds are confused by both agents any more. Reflexive edges are not drawn.}\label{fgr:skew}
+	\end{figure}
+
+	We make two remarks on the implementation. First, the relations $R_i$ and $Q_i$ are skewed with the \emph{same} agent and the \emph{same} numbering $g$, which is what keeps $Q_a\subseteq R_a$ and constancy on classes in the output. Properness itself is still checked on the knowledge relations only. Second, the skew modulo $n$ is the finite construction of \cite{BelSimp}, that is, the proposition of Section \ref{sec:back} where the group $G$ is the integers modulo $n$. In additive notation, the condition $g(y)g(x)^{-1}=g(y')g(x')^{-1}$ of the proposition becomes $g(u)-g(w)=g(u')-g(w')$, which is the rule of the third step.\draft{Check that the reading $g(u)-g(w)=g(u')-g(w')$ matches the final text of the proposition in Section \ref{sec:back}. The code follows this reading.}
+	
+	Every choice of distinguished agent gives a proper model of the same size, $n$ copies of $n$ worlds with the same number of edges, so the choice only changes how the picture looks. A reflexive edge of $i$ stays in its copy, while every other edge of $i$ jumps between copies, once per copy. For this reason the code picks the agent with the fewest non-reflexive edges, counting $R_a$ and $Q_a$ together. Ties are broken by name, so the result is always the same. This rule only affects the drawing, but it makes the proper model easier to read. The proper model of Example 3 (Section \ref{sec:ex3}) was drawn with it.
+	
+	Once the model is proper, the code applies the translation $f$ of Section \ref{sec:back} as it is defined there. Properness is the condition that makes $f$ injective, since two worlds give the same facet only if every agent confuses them. The code also remembers which original world each facet comes from, and the figures of Section \ref{sec:ex} label the facets this way.
+	
+	\subsection{The Logical Layer}\label{sec:logic}
+	
+	The code uses the vertex-based approach of Section \ref{sec:back}, and it implements the assignment $L:N\rightarrow 3^{\mathfrak{P}}$ and the truth clauses for atoms, $K_a$ and $B_a$ as they are defined there. The value $2$, which means that a node says nothing about an atom, is the default, so an assignment only lists the atoms that a perspective actually carries. The maximal complex $\mathfrak{M}(N,V,L)$ is computed directly from the nodes, and a complex declared by hand has its inconsistent facets removed, so every complex the code works with contains only consistent facets. Formulas are nested tuples such as \texttt{("K", "a", ("atom", "P"))}, so a user can write and evaluate a formula without building any object.
+	
+	The facet-based valuation $L:\mathfrak{P}\rightarrow 2^{\F(S)}$ of \cite{BelSimp} is also in the code, as a reference and as the bridge to relational models. The translation carries a Kripke valuation $v$ along. The copies of the proper model inherit the atoms of the world they come from, and on the simplicial side $L(P)=f[v(P)]$, so the translation preserves the truth of every formula of $\L_{KB}(Ag)$ \cite{BelSimp}. However, not every $v$ can be put on the vertices. The vertex route and the facet route agree exactly when $v$ satisfies \textsf{NUK}, that is, when every atom that is true at a world is known there by some agent. The code lists the worlds where the two routes differ, which is a direct check of the fully-proper condition of Section \ref{sec:back} on a concrete model.
+	
+	\subsection{Actions and the Product}\label{sec:actions}
+	
+	An action is also a complex, so the code reuses the same pieces. A \texttt{SimplicialAction} has a set of action nodes $N_A$, each with a colour, and a set of events $S_A$, where an event is a facet of action nodes, one per agent. For each agent there is a subcomplex $S_{a,A}$ with the events that $a$ considers possible. If an agent is not given one, the code takes $S_{a,A}=S_A$, which is the same silence convention as before. With no information, the agent tells the events apart exactly as the facets do. The map $L_A$ is the precondition and the map $Post$ is the postcondition. Both are assignments with three values, like $L$ in Section \ref{sec:back}, and the value $2$ means that the node says nothing about that atom. An action is usually written with names, so that an event is a dictionary from agents to node names, and the pre- and postconditions are tables from node names to literals. The constructor checks that every event has one node per agent, that each $S_{a,A}$ is a subset of $S_A$, and that no event asks for an atom and its negation at once, because such an event could never happen.
+	
+	Preconditions can also be formulas. A node may carry a formula, and so may an event, and the formula may be modal. It is evaluated at the facets of the input model with the evaluator of Section \ref{sec:logic}, because a modal formula only has a truth value at a facet. A facet $(X,Y)$ of the output survives only if $X$ satisfies the formulas of the nodes of $Y$ and the formula of $Y$ itself. A node $x$ pairs with a node $y$ only if the formula of $y$ is possible for $x$, that is, true at some facet through $x$. This is how a public announcement enters the code, as a single event with every agent in it and the announced formula as its precondition.
+	
+	The product follows the definition of Section \ref{sec:back} in three steps, which are shared by the three update models.
+	\begin{enumerate}
+		\item \textbf{Nodes.} The output nodes are the pairs $(x,y)$ of an input node and an action node of the same colour that are \emph{compatible}. The three modes of Section \ref{sec:back} are implemented. By default the code uses mode 3, the one in the definition, where $x$ and $y$ never give opposite values to the same atom.\footnote{In the code the modes are numbered $0$, $1$ and $2$, in the same order.}
+		\item \textbf{Labels.} The new label of $(x,y)$ is $L[A]$ of the definition, in which the postcondition wins. Where both the postcondition and the input are silent, the precondition is kept, and otherwise the input value is kept. Only values $1$ and $0$ are stored; $2$ stays implicit.
+		\item \textbf{Facets.} For each facet $X$ of $S$ and each event $Y$ of $S_A$, the code forms the facet of pairs $(\pi_a(X),\pi_a(Y))$, one per agent. It survives if all its pairs exist and the new labels are consistent. The last check is needed because a postcondition can give an atom value $1$ at one node and $0$ at another, which the node step cannot see. The surviving facets are named $(w,e)$, with $w$ the world of $X$ and $e$ the name of $Y$.
+	\end{enumerate}
+	
+	The three update models differ only in how the belief subcomplexes of the output are chosen.
+	\begin{itemize}
+		\item $\M[A]$, the model for knowledge. Every $S_a$ is $S[A]$. The $S_a$ of the input and the $S_{a,A}$ of the action are not read.
+		\item $\M[A]_B$, the model for belief. The facets of $S_a[A]_B$ are the products of a facet of $S_a$ with an event of $S_{a,A}$ that survive step 3. An agent keeps believing a world after an event only if it believed the world and considers the event possible. Nothing is repaired in this model. A private signal that goes against an agent's beliefs can leave one of its output nodes in no facet of $S_a[A]_B$. The code reports these nodes as \emph{collapsed}.
+		\item $\M[A]_{BR}$, the model for belief with revision. For each agent $a$, each facet $X$ of $S_a$ and each event $Y$ of $S_{a,A}$, the code forms the \emph{intended} facet of pairs $(\pi_b(X),\pi_b(Y))$, whether or not each pair survived. Then it computes $R_a$ of the definition. The candidates are the consistent facets of output nodes whose event is in $S_{a,A}$ and which keep $a$'s own output node, and the winners are the candidates that share the most pairs with the intended facet. All ties are kept. If the intended facet itself survived, $R_a$ returns it alone and nothing changes. If $a$'s own pair did not survive, the event went against what $a$ knew, and there is nothing to revise. A facet realised by revision that is not in $S[A]$ is added to $S$, so that $S_a\subseteq S$ still holds. Every revision that changed something is reported, with the intended facet, the winners and every candidate with its overlap. The code also offers the variant with memory of \cite{TechMemo}, where the candidates are only the facets of $S[A]$, so that an agent never revises towards a world that the update itself ruled out.
+	\end{itemize}
+	
+	The output is an ordinary simplicial model, and it is built as a \textsf{K45} model on purpose. An update can leave an output node in no facet at all, when the preconditions ruled out every world through it. It can also leave a node in no facet of its agent's $S_a$, when its belief collapsed. Both situations are legal in \textsf{K45}. Instead of refusing such a result or repairing it, the code keeps it and lists both kinds of node, because what an action does to a perspective is part of what the simulation is meant to show. Since the output is an ordinary model, it can be drawn, queried with formulas, and fed to the next action, and a protocol is run by applying its action again and again. In the interface, the \emph{Actions} tab defines an action exactly as it defines a complex, and draws the action while it is typed. It applies any of the three update models to the active model, and the result opens as a new, read-only model next to its input.
+	
+	\subsection{Visualisation and Tooling}
+	
+	A complex can be drawn in two ways. The geometric picture shows the complex itself, in two dimensions for two or three agents and in an interactive 3D view for four agents. Nodes are coloured by agent, and facets are coloured by their \emph{belief signature}, which is the set of agents whose $S_a$ contains them. The combinatorial picture is the Hasse diagram of the face lattice, with one box per face, one row per dimension, and a line between two faces when one covers the other. The geometric picture is rendered with matplotlib, or with plotly in three dimensions, and the Hasse diagram with Graphviz. The two pictures share colours and can be read side by side. The Hasse diagram shows which simplices are there and which is a face of which, and this is what one needs when checking a translation by hand. When an assignment is given, each face shows the literals that its perspectives observe together.
+	
+	For larger complexes the code draws the restricted Hasse diagram of Section \ref{sec:back}. No information is lost in it, because a facet is determined by its vertices, and for a simplicial model for belief it shows a row of perspectives and a row of worlds. We use this view for the larger examples below. There is also a middle option that draws all faces up to a chosen dimension.
+	
+	Around the library there is a browser interface that covers the whole pipeline. The user declares agents, worlds and seeds, and sets the Axiom \textsf{D} switch. The interface works out the input case on its own, and then it shows the closures, the properness report, the proper model, the complex and its diagrams. When an input is rejected, the interface shows the same message that the library raises. The code runs on Python 3.11 or later, and the core modules need only the standard library. Graphviz is needed for the figures, matplotlib and plotly for the 2D and 3D drawings of complexes, and NiceGUI for the interface.
+	
+
+	\subsection{Using the Code, Cost and Limits}\label{sec:usage}
+	
+	The whole pipeline fits in a few lines. The listing below builds Example 1 (Section \ref{sec:ex1}), with short names for its worlds, translates it, puts an atom on it, evaluates two formulas and draws two figures.
+	
+\begin{lstlisting}
+from knowledge_belief import KnowledgeBeliefFrame
+from simplicial import to_simplicial
+from assignment import assignment_from_model, holds
+from visualization import show
+import hasse
+
+agents, worlds = {"a", "b", "c"}, {"nS", "SnR", "SR"}
+seed = {"a": {("SnR", "SR"), ("SR", "SnR")},
+        "b": {("SnR", "nS"), ("nS", "SnR")},
+        "c": {("SnR", "nS"), ("SR", "nS")}}
+general = KnowledgeBeliefFrame.from_partial(agents, worlds, seed, seed)
+model = to_simplicial(general.to_proper())
+L = assignment_from_model(model, {"sent": {"SnR", "SR"}})
+facet = {model.world_of_facet[X]: X for X in model.facets}
+holds(model, L, facet["SR"], ("K", "a", ("atom", "sent")))        # True
+holds(model, L, facet["SR"], ("B", "c", ("not", ("atom", "sent"))))  # True
+show(model, "example1", assignment=L)
+hasse.show(model, "example1_hasse", facets_and_vertices=True)
+\end{lstlisting}
+	
+	The same seed is used for knowledge and for belief, so this is Case 2. The pairs of $a$ and $b$ are written in both directions, while those of $c$ go in one direction only. The call to \texttt{to\_proper} returns the same model, because it is already proper. The valuation is given on the worlds, and the code turns it into values on the vertices. A formula is a nested tuple. The two calls to \texttt{holds} say that, at the world where the message arrived, $a$ knows that it was sent and $c$ still believes that it was not.
+	
+	We now say what each step costs. The closures are fixed points over the edges of one agent, and they are fast. The properness step is the one that makes the model grow, because a model with $n$ worlds becomes one with $n^2$ worlds, whereas the translation is linear in the number of worlds. The maximal complex of a set of nodes has as many candidate facets as the product of the numbers of nodes per agent, so it grows exponentially with the number of agents. The product of a model with an action looks at every pair of an input facet and an event. The revision without memory enumerates the consistent facets of output nodes over the events of one agent, which can be large for big actions. In practice none of this is a problem at the sizes where a complex can still be looked at. Drawing takes longer than computing, since Graphviz and matplotlib are called for every figure.
+	
+	The tool also has some limits. It draws complexes faithfully only up to four agents, three in two dimensions and four in three dimensions, and beyond that it draws an incidence diagram, in which each facet is a point joined to its vertices, together with the Hasse diagram. It has no common knowledge operator. It applies one action at a time, so a protocol is run by hand, step by step, and there is no object that iterates an action and watches for convergence. It works only with pure complexes, where every facet has one vertex per agent, so the impure complexes of \cite{DoA} are outside its scope. Finally, the public announcement with imaging on the relational side of \cite{TechMemo} is not implemented, since the tool does revision on the simplicial side only.
+	
 	\section{Static Examples}\label{sec:ex}
 	
 	In this section we explore some static examples and show how our code builds them. 
+	
+	For each example we say which input case of Section \ref{sec:input} it uses, what the closures add, what the properness check says, and how the translation goes. The figures are the ones the code draws, with no retouching. A node labelled $a_i$ is the $i$-th knowledge class of agent $a$, in the order the code lists them, and a facet is labelled by the world it comes from. Table \ref{tbl:seeds} collects the seeds of the three examples, as written, and what the closures make of them.
+	
+	\begin{table}[tbp]
+		\begin{center}
+			\small
+			\begin{tabular}{p{1.4cm}p{1.0cm}p{4.8cm}p{3.4cm}p{3.0cm}}
+				\hline
+				Example & Agent & Seed, as written & Knowledge classes after \textsf{S5} & Belief after the closure \\
+				\hline
+				1 & $a$ & $SnR - SR$ & $\{nS\}$, $\{SnR, SR\}$ & $Q_a = R_a$ \\
+				  & $b$ & $SnR - nS$ & $\{SR\}$, $\{SnR, nS\}$ & $Q_b = R_b$ \\
+				  & $c$ & $SnR \to nS$, $SR \to nS$ & $\{nS, SnR, SR\}$ & $Q_c(w) = \{nS\}$ at every $w$ \\
+				\hline
+				2 & $a$ & $q - anRbS1$, $q - anRbS0$,\newline $aS1bnR - aS1bR$, $aS0bnR - aS0bR$ & five classes, see Figure \ref{fgr:RelEx2} & $Q_a = R_a$ (Case 3) \\
+				  & $b$ & $q - aS1bnR$, $q - aS0bnR$,\newline $anRbS1 - aRbS1$, $anRbS0 - aRbS0$ & five classes, see Figure \ref{fgr:RelEx2} & $Q_b = R_b$ (Case 3) \\
+				\hline
+				3 & $a$ & $w_1 \to w_2$, $w_1 \to w_3$ & $\{w_1, w_2, w_3\}$ & $Q_a(w) = \{w_2, w_3\}$ \\
+				  & $b$ & $w_1 \to w_2$, $w_3 \to w_2$ & $\{w_1, w_2, w_3\}$ & $Q_b(w) = \{w_2\}$ \\
+				  & $c$ & $w_2 \to w_3$, $w_1 \to w_3$ & $\{w_1, w_2, w_3\}$ & $Q_c(w) = \{w_3\}$ \\
+				\hline
+			\end{tabular}
+			\caption{The seeds of the three examples and their closures. A dash is a symmetric pair, an arrow a one-way pointer. In Example 1, $nS$, $SnR$ and $SR$ stand for ``no message sent'', ``message sent but not received'' and ``message sent and received''. In Example 2, $q$ is the quiet world $anSnRbnSnR$. In Example 1 the pairs of $a$ and $b$ cover their class, and the class they do not mention keeps the default, so belief equals knowledge for both agents.}\label{tbl:seeds}
+		\end{center}
+	\end{table}
 	
 	\subsection{Example 1}\label{sec:ex1}
 	
 	This example is the main one from \cite{SimpAct} and \cite{TechMemo}. We start with the belief relational model representing the action ``$a$ sends a message to $b$ and $c$ has no idea'' and translate it into a simplicial model. There is no need to make the model proper as the initial relational is already proper to begin with. Note that this is belief, not knowledge, because $c$ always has a (potentially false) belief that the message was not sent.
 	
-	\begin{figure}\begin{center}
-		\includegraphics[scale=.4]{Poster Example 1 Relational Case}\end{center}
-		\caption{A relational model for knowledge and belief with three worlds: ``no message sent'', ``message sent but not received'', and ``message sent and received''. Agent $a$ cannot tell apart the worlds where the message was sent, agent $b$ cannot tell apart the worlds where the message was not received, and $c$ always believes no message was sent.}\label{fgr:RelEx1}
+	\paragraph{Input case.} The model has three worlds, which are ``no message sent'', ``message sent but not received'', and ``message sent and received''. This is Case 2, knowledge and belief, with one seed per agent that is used for both relations. The seed follows the story. Agent $a$ cannot tell apart the two worlds where the message was sent, and agent $b$ cannot tell apart the two worlds where nothing was received. Agent $c$ points to ``no message sent'' from the other two worlds. For $a$ and $b$ the seeds are symmetric pairs, written in both directions, whereas for $c$ they are one-way pointers.
+	
+	\paragraph{What the code does.} The knowledge seeds are closed under \textsf{S5}. For $a$ and $b$ this adds the reflexive loops and gives the two classes described in the caption of Figure \ref{fgr:RelEx1}. For $c$, the two pointers into ``no message sent'' connect all three worlds, so $c$'s knowledge is the total relation and $c$ knows nothing. Then the belief seeds are closed inside those classes. For $a$ and $b$, the targets of a symmetric pair are the two worlds of its class, and the class that the seed does not mention keeps the default. Hence $Q_a=R_a$ and $Q_b=R_b$, that is, belief equals knowledge for these two agents. The case of $c$ is different. Inside $c$'s only class, the only target of the seed is ``no message sent'', and therefore $Q_c(w)=\{\text{no message sent}\}$ at every world $w$. This is the false belief of $c$. The properness check passes, because at every world the three knowledge classes meet in that world alone, so the translation runs at once, with no copy-and-skew step. Figure \ref{fgr:RelEx1} is the relational model as the code draws it, where thin lines are knowledge, bold arrows are belief, and self-loops are not drawn.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.8\textwidth]{figures/ex1_relational.png}\end{center}
+		\caption{The relational model for knowledge and belief of Example 1, as checked by the code. Agent $a$ cannot tell apart the worlds where the message was sent. Agent $b$ cannot tell apart the worlds where the message was not received. Agent $c$ cannot tell any world apart, but believes everywhere that no message was sent. Knowledge edges are thin and undirected, since $R_a$ is symmetric. Belief edges are bold arrows. Reflexive edges are not drawn.}\label{fgr:RelEx1}
 	\end{figure}
-
-	\begin{figure}\begin{center}
-			\includegraphics[scale=.4]{Poster Example 1 Simplicial Case}\end{center}
-		\caption{The hasse diagram for a simplicial model for knowledge and belief with three facets: ``no message sent'' ($\{a_1,b_1,c_0\}$), ``message sent but not received'' ($\{a_0,b_1,c_0\}$), and ``message sent and received'' ($\{a_0,b_0,c_0\}$).}\label{fgr:SimpEx1}
+	
+	\paragraph{The translation.} Each agent gives one node per knowledge class, two for $a$, two for $b$, and one for $c$, which makes five nodes in all. Each world becomes a facet with one node of each colour. Figure \ref{fgr:SimpEx1} shows the complex. The three facets share $c$'s only node, which is the geometric form of the fact that $c$ knows nothing. The belief subcomplexes come from the worlds that access themselves. Agents $a$ and $b$ believe every facet, since their belief equals their knowledge, while the subcomplex $S_c$ contains only the facet of ``no message sent''. The colour of each facet records this, since two facets are believed by $a$ and $b$ only and one is believed by all three agents. Figure \ref{fgr:Ex1Hasse} is the Hasse diagram of the face lattice, drawn by the code from the same model. This complex is small, so we show the full lattice, with the seven edges in the middle row and the empty face at the bottom.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.75\textwidth]{figures/ex1_simplicial.png}\end{center}
+		\caption{The simplicial model for knowledge and belief of Example 1. There are three facets: ``no message sent'' ($\{a_1,b_1,c_0\}$), ``message sent but not received'' ($\{a_0,b_1,c_0\}$), and ``message sent and received'' ($\{a_0,b_0,c_0\}$). All three share $c$'s only perspective. The colour of a facet is its belief signature, the set of agents whose $S_a$ contains it.}\label{fgr:SimpEx1}
+	\end{figure}
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.8\textwidth]{figures/ex1_hasse.png}\end{center}
+		\caption{The Hasse diagram of the face lattice of Figure \ref{fgr:SimpEx1}. The top row has the three facets, labelled by their world and their nodes. The middle row has the seven edges. Below it are the five perspectives, coloured by agent, and the empty face.}\label{fgr:Ex1Hasse}
 	\end{figure}
 	
 	\subsection{Example 2}\label{sec:ex2}
 	
-	This example has a practical application, being the "Alternating Message Passing Protocol" (see page 35 of the \cite{TechMemo}, or page 30 of \cite{DCTCT}). The key idea is that $a$ and $b$ are sending messages containing a bit value back and forth, with a the first messenger being $a$, followed by $b$, and so on. When a message fails to be received, the other agent stops. Note that this, too, is proper in its initial description. There's something philosphically interesting about the fact that most examples with applications seem to be proper without any need for translation. If true, this would seem to motivate properness as a restriction on relational models. See \cite{BelSimp} for some more reflection on this.
+	This example has a practical application, being the ``Alternating Message Passing Protocol'' (see page 35 of \cite{TechMemo}, or page 30 of \cite{DCTCT}). The key idea is that $a$ and $b$ are sending messages containing a bit value back and forth, with the first messenger being $a$, followed by $b$, and so on. When a message fails to be received, the other agent stops. Note that this, too, is proper in its initial description. There's something philosophically interesting about the fact that most examples with applications seem to be proper without any need for translation. If true, this would seem to motivate properness as a restriction on relational models. See \cite{BelSimp} for some more reflection on this.
 	
-	\begin{figure}\begin{center}
-			\includegraphics[scale=.4]{Poster Example 2 Relational Case}\end{center}
-		\caption{A relational model for knowledge with nine worlds. The $a$ equivalence classes are $\{aRbS1\}$, $\{aRbS0\}$, $\{aS1bR,aS1bnR\}$, $\{aS0bR,aS0bnR\}$,a and $\{anSnRbnSnR,anRbS1,anRbS0\}$. The $b$ equivalence classes are $\{aS1bR\}$, $\{aS0bR\}$, $\{aRbS1,anRbS1\}$, $\{aRbS0,anRbS0\}$, and $\{anSRbnSnR,aS1bnR,aS0bnR\}$}\label{fgr:RelEx2}
+	\paragraph{Input case.} A world name records who sent which bit and whether it arrived. For instance, $aS1bnR$ is ``$a$ sends $1$ and $b$ does not receive'', $anRbS0$ is ``$b$ sends $0$ and $a$ does not receive'', and $anSnRbnSnR$ is the quiet world where nothing happens. This is Case 3, knowledge only. There is a single relation per agent, and the model is a relational model for knowledge. The seed pairs the worlds an agent cannot tell apart, one direction per pair, four edges per agent. From the quiet world, $a$ cannot tell whether $b$ sent a bit that got lost. After sending a bit, $a$ cannot tell whether it arrived. Agent $b$ is the mirror image.
+	
+	\paragraph{What the code does.} The seeds are closed under \textsf{S5}, which adds the reverse edges, the reflexive loops, and the missing edges inside the two classes of three worlds. The result is the five classes per agent listed in the caption of Figure \ref{fgr:RelEx2}. The properness check passes, because no two worlds are in the same class for both agents. No belief relation was given, so the translation takes $Q_a=R_a$. Every world accesses itself, and each $S_a$ is the whole complex. The drawing marks this with a single ``knowledge only'' signature.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.6\textwidth,height=.42\textheight,keepaspectratio]{figures/ex2_relational.png}\end{center}
+		\caption{The relational model for knowledge of Example 2, with nine worlds. The $a$ equivalence classes are $\{aRbS1\}$, $\{aRbS0\}$, $\{aS1bR,aS1bnR\}$, $\{aS0bR,aS0bnR\}$, and $\{anSnRbnSnR,anRbS1,anRbS0\}$. The $b$ equivalence classes are $\{aS1bR\}$, $\{aS0bR\}$, $\{aRbS1,anRbS1\}$, $\{aRbS0,anRbS0\}$, and $\{anSnRbnSnR,aS1bnR,aS0bnR\}$. The code draws an \textsf{S5} relation undirected and without self-loops.}\label{fgr:RelEx2}
+	\end{figure}
+	
+	\paragraph{The translation.} With two agents the complex is one-dimensional. Its nodes are the ten knowledge classes and its facets are edges, one per world. Figure \ref{fgr:SimpEx2} shows the result, a tree whose central edge is the quiet world. The perspectives are much simpler than the facets. For example, $a_0$ is the perspective where $a$ receives a $0$, and $a_4$ is the perspective where $a$ has sent nothing and received nothing. Similarly, $b_0$ is the perspective where $b$ has sent a $0$ and does not know whether it arrived. The fact that $b_0$ lies in both $aRbS0$ and $anRbS0$ says exactly that $b$ cannot tell whether $a$ received the $0$. Figure \ref{fgr:Ex2Hasse} is the restricted Hasse diagram of Section \ref{sec:back}. For a one-dimensional complex it loses nothing, since the only faces are the vertices and the facets, and it shows which perspectives are shared.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.8\textwidth]{figures/ex2_simplicial.png}\end{center}
+		\caption{The simplicial model for knowledge of Example 2, with nine facets, one per world, over ten perspectives. Table \ref{tbl:facets2} lists the facets.}\label{fgr:SimpEx2}
 	\end{figure}
 
-\begin{figure}\begin{center}
-		\includegraphics[scale=.4]{Poster Example 2 Simplicial Case}\end{center}
-	\caption{The hasse diagram for a simplicial model for knowledge and belief with nine facets: ``$aRbS0$'' ($\{a_0,b_0\}$), ``$anRbS0$'' ($\{a_4,b_0\}$), ``$anRbS1$'' ($\{a_4,b_1\}$), ``$anSnRbnSnR$'' ($\{a_4,b_3\}$), ``$aRbS1$'' ($\{a_1,b_1\}$), $aS0bnR$ ($\{a_2,b_3\}$), ``$aS0bR$'' ($\{a_2,b_2\}$), ``$aS1bnR$'' ($\{a_3,b_3\}$), and ``$aS1bR$'' ($\{a_3,b_4\}$). Note that the perspectives are significantly simpler than the facets here. For example, $a_0$ is the perspective where $a$ does not receive, $a_4$ where she does, and $b_0$ is the perspective where $b$ sends a $0$. Hence, the facet that $b0\in aRbS0\cap anRbS0$ means that $b$ cannot tell apart whether or not $a$ receives the message after sending a $0$.}\label{fgr:SimpEx2}
-\end{figure}
+	\begin{table}[htbp]
+		\begin{center}
+			\small
+			\begin{tabular}{ll@{\hspace{12mm}}ll}
+				\hline
+				Facet & Nodes & Facet & Nodes \\
+				\hline
+				$aRbS0$ & $\{a_0,b_0\}$ & $aS0bnR$ & $\{a_2,b_3\}$ \\
+				$anRbS0$ & $\{a_4,b_0\}$ & $aS0bR$ & $\{a_2,b_2\}$ \\
+				$anRbS1$ & $\{a_4,b_1\}$ & $aS1bnR$ & $\{a_3,b_3\}$ \\
+				$anSnRbnSnR$ & $\{a_4,b_3\}$ & $aS1bR$ & $\{a_3,b_4\}$ \\
+				$aRbS1$ & $\{a_1,b_1\}$ & & \\
+				\hline
+			\end{tabular}
+			\caption{The nine facets of Example 2 and their nodes.}\label{tbl:facets2}
+		\end{center}
+	\end{table}
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=\textwidth]{figures/ex2_hasse_simple.png}\end{center}
+		\caption{The restricted Hasse diagram of Figure \ref{fgr:SimpEx2}, with vertices and facets only and a line from each perspective to every world it lies in. Every $S_a$ is the whole complex, so all facets carry the same ``knowledge only'' signature.}\label{fgr:Ex2Hasse}
+	\end{figure}
 	
 	\subsection{Example 3}\label{sec:ex3}
 	
 	This is the main example in \cite{BelSimp}. We start with a knowledge/belief frame that is \textit{not} proper, but a seemingly sensible model of belief. We then make it proper, and turn it into a simplicial complex.
 	
-	\begin{figure}\begin{center}
-			\includegraphics[scale=.6]{Poster Example 3 Improper Relational Case}\end{center}
-		\caption{A relational model for knowledge and belief with three worlds. The knowledge relation is total, while $a$ always considers $w2$ and $w3$ possible via belief, $b$ always only $w2$, and $c$ always only $w3$.}\label{fgr:RelImpEx3}
+	\paragraph{Input case.} There are three worlds $w_1$, $w_2$, $w_3$ and three agents. Nobody can tell any world apart, but each agent has an opinion. Agent $a$ considers $w_2$ and $w_3$ possible, agent $b$ considers only $w_2$, and agent $c$ considers only $w_3$, so at $w_1$ every belief is false. This is Case 2 again, knowledge and belief with one seed per agent. The seeds are one-way pointers only. Agent $a$ points from $w_1$ to $w_2$ and $w_3$. Agent $b$ points from $w_1$ and $w_3$ to $w_2$. Agent $c$ points from $w_1$ and $w_2$ to $w_3$.
+	
+	\paragraph{What the code does.} Read as knowledge, the pointers close under \textsf{S5} to the total relation for every agent, so each agent has a single class $\{w_1,w_2,w_3\}$. Read as belief, and closed inside that class, the seeds give $Q_a(w)=\{w_2,w_3\}$, $Q_b(w)=\{w_2\}$ and $Q_c(w)=\{w_3\}$ at every world $w$. These are the opinions above, constant on the class as required. Figure \ref{fgr:RelImpEx3} is the model as the code draws it. This time the properness check fails, and it reports every pair of distinct worlds, because all three agents confuse all three worlds. The translation refuses this input, so the copy-and-skew construction runs. The distinguished agent is chosen with the rule of Section \ref{sec:transl}. The knowledge relations tie, with six non-reflexive edges per agent, but belief gives four edges for $a$ and two each for $b$ and $c$. The tie between $b$ and $c$ is broken by name, so $b$ is skewed. The result has nine worlds $(w,u)$. The inclusion $Q_a\subseteq R_a$ still holds, and the properness check now passes. Figure \ref{fgr:RelPropEx3} shows the proper model, where the lines of $b$ are the only ones that jump between the three copies.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.45\textwidth]{figures/ex3_improper_relational.png}\end{center}
+		\caption{The relational model for knowledge and belief of Example 3, before the properness step. Knowledge is total for every agent. Agent $a$ always considers $w_2$ and $w_3$ possible, $b$ only $w_2$, and $c$ only $w_3$.}\label{fgr:RelImpEx3}
+	\end{figure}
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.9\textwidth,height=.55\textheight,keepaspectratio]{figures/ex3_relational.png}\end{center}
+		\caption{The proper model of Example 3, with nine worlds $(w,u)$, as built by the code with $b$ as the distinguished agent. The relations of $a$ and $c$ stay inside each copy $u$. The relation of $b$ jumps across copies; its edges are the long ones. Each world $(w,u)$ satisfies the same formulas as $w$ in Figure \ref{fgr:RelImpEx3}.}\label{fgr:RelPropEx3}
+	\end{figure}
+	
+	\paragraph{The translation.} Properness is what makes the nine worlds nine distinct facets. Each agent now has three knowledge classes. For $a$ and $c$, the class of $(w,u)$ is its copy $u$, so $a_i$ and $c_i$ are the perspectives of the $i$-th copy, whereas the classes of $b$ cut across copies. Figure \ref{fgr:SimpEx3} shows the complex, which has nine triangles on nine nodes. The belief signatures tell the original story. The three facets that come from a $w_2$-world are believed by $a$ and $b$, and the three that come from a $w_3$-world are believed by $a$ and $c$. The three that come from a $w_1$-world are believed by nobody, since at $w_1$ every belief is false. No perspective is isolated, so the model satisfies Axiom \textsf{D}. The full face lattice has nine facets, twenty-one edges and nine vertices, and it is already hard to read. For this reason Figure \ref{fgr:Ex3Hasse} uses the restricted Hasse diagram, in which each facet hangs from exactly its three perspectives.
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=.7\textwidth]{figures/ex3_simplicial.png}\end{center}
+		\caption{The simplicial model for knowledge and belief of Example 3, with nine facets, labelled by their world $(w,u)$, over nine perspectives. Purple facets are believed by $a$ and $b$ (the $w_2$-worlds). Orange facets are believed by $a$ and $c$ (the $w_3$-worlds). Grey facets are believed by nobody (the $w_1$-worlds).}\label{fgr:SimpEx3}
+	\end{figure}
+	
+	\begin{figure}[htbp]\begin{center}
+		\includegraphics[width=\textwidth]{figures/ex3_hasse_simple.png}\end{center}
+		\caption{The restricted Hasse diagram of Figure \ref{fgr:SimpEx3}. Table \ref{tbl:facets3} lists the facets. The perspectives $a_i$ and $c_i$ belong to the $i$-th copy. The perspectives of $b$ run across copies.}\label{fgr:Ex3Hasse}
 	\end{figure}
 
-	\begin{figure}\begin{center}
-			\includegraphics[scale=.35]{Poster Example 3 Proper Relational Case}\end{center}
-		\caption{A relational model for knowledge with nine worlds. This is the output of making Figure \ref{fgr:RelImpEx3} proper, where $a$ is the distinguished agent.}\label{fgr:RelPropEx3}
-	\end{figure}
-
-	\begin{figure}\begin{center}
-			\includegraphics[scale=.2]{Poster Example 3 Simplicial Case}\end{center}
-		\caption{The hasse diagram for a simplicial model for knowledge and belief with nine facets: ``$(w1,w1)$'' ($\{a0,b0,c0\}$), ``$(w3,w1)$'' ($\{a1,b0,c0\}$), ``$(w2,w1)$'' ($\{a2,b0,c0\}$), ``$(w2,w2)$'' ($\{a0,b1,c1\}$), ``$(w2,w2)$'' ($\{a1,b1,c1\}$), ``$(w3,w2)$'' ($\{a2,b1,c1\}$), ``$(w3,w3)$'' ($\{a0,b2,c2\}$), ``$(w2,w3)$'' ($\{a1,b2,c2\}$), and ``$(w1,w3)$'' ($\{a2,b2,c2\}$)}\label{fgr:SimpEx3}
-	\end{figure}
-
+	\begin{table}[t]
+		\begin{center}
+			\small
+			\begin{tabular}{llll}
+				\hline
+				Copy & $w_1$-world & $w_2$-world & $w_3$-world \\
+				\hline
+				$u=w_1$ & $(w_1,w_1)$: $\{a_0,b_0,c_0\}$ & $(w_2,w_1)$: $\{a_0,b_2,c_0\}$ & $(w_3,w_1)$: $\{a_0,b_1,c_0\}$ \\
+				$u=w_2$ & $(w_1,w_2)$: $\{a_1,b_1,c_1\}$ & $(w_2,w_2)$: $\{a_1,b_0,c_1\}$ & $(w_3,w_2)$: $\{a_1,b_2,c_1\}$ \\
+				$u=w_3$ & $(w_1,w_3)$: $\{a_2,b_2,c_2\}$ & $(w_2,w_3)$: $\{a_2,b_1,c_2\}$ & $(w_3,w_3)$: $\{a_2,b_0,c_2\}$ \\
+				\hline
+			\end{tabular}
+			\caption{The nine facets of Example 3 and their nodes, one row per copy. Each column is believed by the same agents. The $w_1$-worlds are believed by nobody, the $w_2$-worlds by $a$ and $b$, and the $w_3$-worlds by $a$ and $c$.}\label{tbl:facets3}
+		\end{center}
+	\end{table}
+	
+	\section{Related Tools}\label{sec:tools}
+	
+	There are several tools for epistemic logic. As far as we know, none of them works with simplicial models or handles belief revision. We compare our tool with the four that are closest to it.
+	
+	\paragraph{DEMO.} DEMO is a Haskell library for dynamic epistemic logic \cite{DEMO}. It represents Kripke models and action models explicitly, computes product updates, and evaluates formulas, including common knowledge. Models are reduced by bisimulation contraction. DEMO was the first tool to make action models executable. It has no graphical interface, but it writes its models, its action models and the results of an update in the Graphviz format, so they can be drawn as graphs. The difference with our tool is in the objects it works on. DEMO works with Kripke models only, so it has no notion of properness and no simplicial complexes. In addition, belief is not separated from knowledge, and there is no revision.
+	
+	\paragraph{SMCDEL.} SMCDEL is a symbolic model checker for dynamic epistemic logic \cite{SMCDEL,GattingerThesis}. It replaces Kripke models by knowledge structures, where the state space is encoded by binary decision diagrams, and actions by knowledge transformers. This makes it much faster than explicit tools on large models. It handles S5 and also non-S5 logics. SMCDEL also has a web interface. The user types a knowledge structure and formulas, and the interface draws the equivalent Kripke model with Graphviz. The cost of the symbolic encoding is that the model is no longer a geometric object, so there are no facets and no perspectives to draw. Our tool keeps the models explicit and small, because their shape is what we want to study. SMCDEL answers whether a formula holds, and our tool shows in addition which perspectives are shared and which agent is isolated after an update.
+	
+	\paragraph{MCMAS.} MCMAS is a model checker for multi-agent systems based on interpreted systems and temporal-epistemic logics such as CTLK \cite{MCMAS}. It is symbolic as well and scales to large protocols. It is built for verifying temporal properties of a running system, and inspecting a single epistemic model or a single update step is outside its purpose. Its graphical interface is a plugin for Eclipse, with an editor, a simulator and a viewer for counterexamples, and the objects it draws are execution traces. It has no belief operator in our sense and no revision.
+	
+	\paragraph{Hintikka's World.} Hintikka's World is a graphical tool for higher-order knowledge \cite{HintikkasWorld}. It is a web application whose centre is the graphical interface. It draws Kripke models as comic strips, the user clicks on an agent to see what the agent considers possible, and public announcements and other actions are animated. A later version added symbolic models to handle card games such as Hanabi \cite{HintikkasWorldScalable}. It is the most visual of the four tools. It shares our aim of making epistemic models visible, and its pictures of worlds are close in spirit to our figures. It stays on the Kripke side, with knowledge only.
+	
+	\paragraph{What is specific to our tool.} Our tool differs from these in four respects. First, the models are simplicial complexes, drawn in two and three dimensions and as face lattices, and the translation from Kripke models is built in. Second, properness is checked, the worlds that break it are reported, and it is repaired with the copy-and-skew construction. Third, knowledge and belief are kept apart, and the three update models of Section \ref{sec:back}, including the one with revision, are implemented. Finally, atoms live on the vertices with three values, which is what makes formulas work on the complex. On the side of visualisation, only SMCDEL and Hintikka's World offer an interactive interface over the model, and none of the four draws a complex or a face lattice. Our interface draws the relational model, the proper model, the complex in two and three dimensions and the Hasse diagram, and it updates the preview while the model is being written. Its purpose is to inspect small examples in detail.
+	
 	\section{Dynamic Examples} \label{sec:dyn}
 	
 	\section{Discussion and Future Work} \label{sec:dis}
