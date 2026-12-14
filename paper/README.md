@@ -48,6 +48,30 @@ bibtex   SimulationsBelief
 pdflatex SimulationsBelief.tex && pdflatex SimulationsBelief.tex
 ```
 
+### The two versions: the paper and the colour-marked comparison
+
+```bash
+python3 paper/make_diff.py
+```
+
+builds `SimulationsBelief.pdf` and `SimulationsBelief_diff.pdf`. The second
+one is the same paper with every change since the base version in colour:
+blue is new, red struck-out was removed, black is unchanged, a new figure has
+a blue frame and a removed figure becomes a red note with its old caption.
+
+- The base version is the co-author's last commit on `SimulationsBelief.tex`
+  (the last commit whose author is not the local git user), so committing our
+  own work does not empty the comparison. `--base <commit>` compares with any
+  other version.
+- `.latexmkrc` runs the script after every successful `latexmk` build in this
+  folder, including the builds an editor's LaTeX extension starts on save, so
+  the comparison follows the paper without a separate step. Delete that file
+  to build only the paper. The plain `pdflatex` commands above do not trigger
+  it.
+- The source is never touched: `latexdiff` works on copies in `.diff_build/`,
+  which is git-ignored together with the comparison PDF.
+- It needs `latexdiff` and `latexmk`, both part of TeX Live / MacTeX.
+
 ## Related material elsewhere in the repository
 
 - The source PDFs the article cites are in `../references/`.
