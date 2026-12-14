@@ -10,6 +10,7 @@
 *.fls
 *.fdb_latexmk
 SimulationsBelief.pdf
-# The colour-marked comparison and its build folder (make_diff.py).
-SimulationsBelief_diff.pdf
+# The colour-marked comparison, its annotated copies and its build folder
+# (make_diff.py).
+SimulationsBelief_diff*.pdf
 .diff_build/

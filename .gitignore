@@ -34,6 +34,9 @@ dist/
 # --- Class presentation (beamer sources and figures, kept local) ---
 classpresentation/
 
+# --- Videos (sources and renders, about 17 GB, kept local) ---
+/video/
+
 # --- Caches and GUI storage ---
 __pycache__/
 .pytest_cache/
