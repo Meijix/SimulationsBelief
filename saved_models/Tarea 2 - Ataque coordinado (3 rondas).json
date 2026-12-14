@@ -1,0 +1,588 @@
+{
+ "format": "simulationsbelief-workspace/2",
+ "saved": "2026-12-09T19:29:01",
+ "models": [
+  {
+   "name": "Tarea 2 · Ataque coordinado",
+   "state": {
+    "kind": "knowledge",
+    "agents": [
+     "a",
+     "b"
+    ],
+    "worlds": [
+     "s0",
+     "s1"
+    ],
+    "per_agent": {
+     "a": [
+      {
+       "cls": [
+        "s0"
+       ],
+       "bel": []
+      },
+      {
+       "cls": [
+        "s1"
+       ],
+       "bel": []
+      }
+     ],
+     "b": [
+      {
+       "cls": [
+        "s0",
+        "s1"
+       ],
+       "bel": []
+      }
+     ]
+    },
+    "atoms": {
+     "p": [
+      "s1"
+     ]
+    },
+    "vertices": {},
+    "facets": [],
+    "vatoms": {},
+    "complex_kind": "kb",
+    "axiom_d": true,
+    "silent_defunct": false,
+    "explicit": false,
+    "hasse_full": false,
+    "make_3d": true,
+    "font_scale": 1.0
+   },
+   "readonly": false,
+   "origin": null
+  },
+  {
+   "name": "Tarea 2 · Ataque coordinado ⋅ Ronda 1 · A_a (a envía)",
+   "state": {
+    "kind": "simplicial",
+    "agents": [
+     "a",
+     "b"
+    ],
+    "worlds": [],
+    "per_agent": {},
+    "atoms": {},
+    "vertices": {
+     "a": [
+      "a0⋅a_envia",
+      "a1⋅a_envia"
+     ],
+     "b": [
+      "b0⋅b_nada",
+      "b0⋅b_recibe_no_p",
+      "b0⋅b_recibe_p"
+     ]
+    },
+    "facets": [
+     {
+      "name": "(s0, e1: se pierde)",
+      "nodes": {
+       "a": "a0⋅a_envia",
+       "b": "b0⋅b_nada"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(s0, e0: llega ¬p)",
+      "nodes": {
+       "b": "b0⋅b_recibe_no_p",
+       "a": "a0⋅a_envia"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(s1, e1: se pierde)",
+      "nodes": {
+       "a": "a1⋅a_envia",
+       "b": "b0⋅b_nada"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(s1, e2: llega p)",
+      "nodes": {
+       "a": "a1⋅a_envia",
+       "b": "b0⋅b_recibe_p"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "vatoms": {
+     "p": {
+      "true": [
+       "a1⋅a_envia",
+       "b0⋅b_recibe_p"
+      ],
+      "false": [
+       "a0⋅a_envia",
+       "b0⋅b_recibe_no_p"
+      ]
+     }
+    },
+    "complex_kind": "knowledge",
+    "axiom_d": false,
+    "silent_defunct": false,
+    "explicit": false,
+    "hasse_full": false,
+    "make_3d": true,
+    "font_scale": 1.0
+   },
+   "readonly": true,
+   "origin": {
+    "label": "action “Ronda 1 · A_a (a envía)” (knowledge · M[A] (Def. 4.5)) on Tarea 2 · Ataque coordinado",
+    "notes": []
+   }
+  },
+  {
+   "name": "Tarea 2 · Ataque coordinado ⋅ Ronda 1 · A_a (a envía) ⋅ Ronda 2 · A_b (b envía el acuse)",
+   "state": {
+    "kind": "simplicial",
+    "agents": [
+     "a",
+     "b"
+    ],
+    "worlds": [],
+    "per_agent": {},
+    "atoms": {},
+    "vertices": {
+     "a": [
+      "a0⋅a_envia⋅a_nada",
+      "a0⋅a_envia⋅a_recibe_Kb_no_p",
+      "a1⋅a_envia⋅a_nada",
+      "a1⋅a_envia⋅a_recibe_Kb_p"
+     ],
+     "b": [
+      "b0⋅b_nada⋅b_envia",
+      "b0⋅b_recibe_no_p⋅b_envia",
+      "b0⋅b_recibe_p⋅b_envia"
+     ]
+    },
+    "facets": [
+     {
+      "name": "((s0, e1: se pierde), f1: se pierde o no hay acuse)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_nada",
+       "b": "b0⋅b_nada⋅b_envia"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "((s0, e0: llega ¬p), f1: se pierde o no hay acuse)",
+      "nodes": {
+       "b": "b0⋅b_recibe_no_p⋅b_envia",
+       "a": "a0⋅a_envia⋅a_nada"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "((s0, e0: llega ¬p), f0: llega «sé que ¬p»)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_recibe_Kb_no_p",
+       "b": "b0⋅b_recibe_no_p⋅b_envia"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "((s1, e1: se pierde), f1: se pierde o no hay acuse)",
+      "nodes": {
+       "a": "a1⋅a_envia⋅a_nada",
+       "b": "b0⋅b_nada⋅b_envia"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "((s1, e2: llega p), f1: se pierde o no hay acuse)",
+      "nodes": {
+       "a": "a1⋅a_envia⋅a_nada",
+       "b": "b0⋅b_recibe_p⋅b_envia"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "((s1, e2: llega p), f2: llega «sé que p»)",
+      "nodes": {
+       "b": "b0⋅b_recibe_p⋅b_envia",
+       "a": "a1⋅a_envia⋅a_recibe_Kb_p"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "vatoms": {
+     "p": {
+      "true": [
+       "a1⋅a_envia⋅a_nada",
+       "a1⋅a_envia⋅a_recibe_Kb_p",
+       "b0⋅b_recibe_p⋅b_envia"
+      ],
+      "false": [
+       "a0⋅a_envia⋅a_nada",
+       "a0⋅a_envia⋅a_recibe_Kb_no_p",
+       "b0⋅b_recibe_no_p⋅b_envia"
+      ]
+     }
+    },
+    "complex_kind": "knowledge",
+    "axiom_d": false,
+    "silent_defunct": false,
+    "explicit": false,
+    "hasse_full": false,
+    "make_3d": true,
+    "font_scale": 1.0
+   },
+   "readonly": true,
+   "origin": {
+    "label": "action “Ronda 2 · A_b (b envía el acuse)” (knowledge · M[A] (Def. 4.5)) on Tarea 2 · Ataque coordinado ⋅ Ronda 1 · A_a (a envía)",
+    "notes": []
+   }
+  },
+  {
+   "name": "Tarea 2 · Ataque coordinado ⋅ Ronda 1 · A_a (a envía) ⋅ Ronda 2 · A_b (b envía el acuse) ⋅ Ronda 3 · A′_a (a envía el acuse del acuse)",
+   "state": {
+    "kind": "simplicial",
+    "agents": [
+     "a",
+     "b"
+    ],
+    "worlds": [],
+    "per_agent": {},
+    "atoms": {},
+    "vertices": {
+     "a": [
+      "a0⋅a_envia⋅a_nada⋅a_envia2",
+      "a0⋅a_envia⋅a_recibe_Kb_no_p⋅a_envia2",
+      "a1⋅a_envia⋅a_nada⋅a_envia2",
+      "a1⋅a_envia⋅a_recibe_Kb_p⋅a_envia2"
+     ],
+     "b": [
+      "b0⋅b_nada⋅b_envia⋅b_nada2",
+      "b0⋅b_recibe_no_p⋅b_envia⋅b_nada2",
+      "b0⋅b_recibe_no_p⋅b_envia⋅b_recibe_KaKb_no_p",
+      "b0⋅b_recibe_p⋅b_envia⋅b_nada2",
+      "b0⋅b_recibe_p⋅b_envia⋅b_recibe_KaKb_p"
+     ]
+    },
+    "facets": [
+     {
+      "name": "(((s0, e1: se pierde), f1: se pierde o no hay acuse), g1: se pierde)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_nada⋅a_envia2",
+       "b": "b0⋅b_nada⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s0, e0: llega ¬p), f1: se pierde o no hay acuse), g1: se pierde)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_nada⋅a_envia2",
+       "b": "b0⋅b_recibe_no_p⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s0, e0: llega ¬p), f0: llega «sé que ¬p»), g1: se pierde)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_recibe_Kb_no_p⋅a_envia2",
+       "b": "b0⋅b_recibe_no_p⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s0, e0: llega ¬p), f0: llega «sé que ¬p»), g0: llega «sé que b sabe ¬p»)",
+      "nodes": {
+       "a": "a0⋅a_envia⋅a_recibe_Kb_no_p⋅a_envia2",
+       "b": "b0⋅b_recibe_no_p⋅b_envia⋅b_recibe_KaKb_no_p"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s1, e1: se pierde), f1: se pierde o no hay acuse), g1: se pierde)",
+      "nodes": {
+       "a": "a1⋅a_envia⋅a_nada⋅a_envia2",
+       "b": "b0⋅b_nada⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s1, e2: llega p), f1: se pierde o no hay acuse), g1: se pierde)",
+      "nodes": {
+       "a": "a1⋅a_envia⋅a_nada⋅a_envia2",
+       "b": "b0⋅b_recibe_p⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s1, e2: llega p), f2: llega «sé que p»), g1: se pierde)",
+      "nodes": {
+       "a": "a1⋅a_envia⋅a_recibe_Kb_p⋅a_envia2",
+       "b": "b0⋅b_recibe_p⋅b_envia⋅b_nada2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "name": "(((s1, e2: llega p), f2: llega «sé que p»), g2: llega «sé que b sabe p»)",
+      "nodes": {
+       "b": "b0⋅b_recibe_p⋅b_envia⋅b_recibe_KaKb_p",
+       "a": "a1⋅a_envia⋅a_recibe_Kb_p⋅a_envia2"
+      },
+      "belief": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "vatoms": {
+     "p": {
+      "true": [
+       "a1⋅a_envia⋅a_nada⋅a_envia2",
+       "a1⋅a_envia⋅a_recibe_Kb_p⋅a_envia2",
+       "b0⋅b_recibe_p⋅b_envia⋅b_nada2",
+       "b0⋅b_recibe_p⋅b_envia⋅b_recibe_KaKb_p"
+      ],
+      "false": [
+       "a0⋅a_envia⋅a_nada⋅a_envia2",
+       "a0⋅a_envia⋅a_recibe_Kb_no_p⋅a_envia2",
+       "b0⋅b_recibe_no_p⋅b_envia⋅b_nada2",
+       "b0⋅b_recibe_no_p⋅b_envia⋅b_recibe_KaKb_no_p"
+      ]
+     }
+    },
+    "complex_kind": "knowledge",
+    "axiom_d": false,
+    "silent_defunct": false,
+    "explicit": false,
+    "hasse_full": false,
+    "make_3d": true,
+    "font_scale": 1.0
+   },
+   "readonly": true,
+   "origin": {
+    "label": "action “Ronda 3 · A′_a (a envía el acuse del acuse)” (knowledge · M[A] (Def. 4.5)) on Tarea 2 · Ataque coordinado ⋅ Ronda 1 · A_a (a envía) ⋅ Ronda 2 · A_b (b envía el acuse)",
+    "notes": []
+   }
+  }
+ ],
+ "actions": [
+  {
+   "name": "Ronda 1 · A_a (a envía)",
+   "events": [
+    {
+     "name": "e0: llega ¬p",
+     "nodes": {
+      "a": "a_envia",
+      "b": "b_recibe_no_p"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "e1: se pierde",
+     "nodes": {
+      "a": "a_envia",
+      "b": "b_nada"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "e2: llega p",
+     "nodes": {
+      "a": "a_envia",
+      "b": "b_recibe_p"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "isolated": {
+    "a": [],
+    "b": []
+   },
+   "pre": {
+    "p": {
+     "true": [
+      "b_recibe_p"
+     ],
+     "false": [
+      "b_recibe_no_p"
+     ]
+    }
+   },
+   "post": {
+    "p": {
+     "true": [],
+     "false": []
+    }
+   },
+   "mode": 2,
+   "update": "knowledge",
+   "pre_formula": {
+    "b_recibe_no_p": "~p",
+    "b_recibe_p": "p"
+   }
+  },
+  {
+   "name": "Ronda 2 · A_b (b envía el acuse)",
+   "events": [
+    {
+     "name": "f0: llega «sé que ¬p»",
+     "nodes": {
+      "a": "a_recibe_Kb_no_p",
+      "b": "b_envia"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "f1: se pierde o no hay acuse",
+     "nodes": {
+      "a": "a_nada",
+      "b": "b_envia"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "f2: llega «sé que p»",
+     "nodes": {
+      "a": "a_recibe_Kb_p",
+      "b": "b_envia"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "isolated": {
+    "a": [],
+    "b": []
+   },
+   "pre": {},
+   "post": {},
+   "mode": 2,
+   "update": "knowledge",
+   "pre_formula": {
+    "a_recibe_Kb_no_p": "K_b ~p",
+    "a_recibe_Kb_p": "K_b p"
+   }
+  },
+  {
+   "name": "Ronda 3 · A′_a (a envía el acuse del acuse)",
+   "events": [
+    {
+     "name": "g0: llega «sé que b sabe ¬p»",
+     "nodes": {
+      "a": "a_envia2",
+      "b": "b_recibe_KaKb_no_p"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "g1: se pierde",
+     "nodes": {
+      "a": "a_envia2",
+      "b": "b_nada2"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    },
+    {
+     "name": "g2: llega «sé que b sabe p»",
+     "nodes": {
+      "a": "a_envia2",
+      "b": "b_recibe_KaKb_p"
+     },
+     "belief": [
+      "a",
+      "b"
+     ]
+    }
+   ],
+   "isolated": {
+    "a": [],
+    "b": []
+   },
+   "pre": {},
+   "post": {},
+   "mode": 2,
+   "update": "knowledge",
+   "pre_formula": {
+    "b_recibe_KaKb_no_p": "K_a K_b ~p",
+    "b_recibe_KaKb_p": "K_a K_b p"
+   }
+  }
+ ]
+}
