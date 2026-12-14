@@ -1,5 +1,6 @@
-"""Simplicial actions in the GUI: the action spec, its validation, its live
-drawing, and applying it to a model with one of the thesis's products.
+"""Actions in the GUI: the action spec (as a complex of events, or as a Kripke
+action model), its validation, its live drawing, and applying it to a model
+with one of the thesis's products.
 """
 from __future__ import annotations
 
@@ -7,6 +8,8 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 from . import base  # noqa: F401  (puts the repository root on sys.path first)
+from knowledge_belief import KnowledgeBeliefFrame
+from relational_frame import RelationalFrame
 from simplicial import Node, SimplicialBeliefModel
 from .base import OUTPUTS, _fname, _geometric_ok, _knowledge_only, show, world_text
 from .complex import (
@@ -16,7 +19,7 @@ from .complex import (
     simplicial_assignment,
     simplicial_state_from_editor,
 )
-from .formulas import parse_formula
+from .formulas import RESERVED_NAMES, parse_formula
 
 
 # --------------------------------------------------------------------------- #
@@ -46,13 +49,43 @@ from .formulas import parse_formula
 # imaged onto the nearest realisable ones), the latter with or without
 # memory (thesis §3.5.2). UPDATE_KINDS maps the select's keys to them; the
 # knowledge product ignores the events' "belief" lists.
+#
+# THE KRIPKE FORM. The same action can be written as a Kripke action model
+# (thesis Def. 4.4): events are the worlds of the action, each agent has an
+# equivalence relation on them (the events it cannot tell apart), and each
+# event carries ONE precondition formula and a postcondition. A spec with
+# ``"form": "kripke"`` is edited that way:
+#
+#   {"name": str, "form": "kripke",
+#    "events":  [{"name": "e1",
+#                 "pre": "K_a P",            formula syntax; empty = top
+#                 "post": "P, ~Q",           literals the event sets; empty = none
+#                 "belief": [agents who consider the event possible]}],
+#    "classes": {agent: [[event names the agent cannot tell apart], ...]},
+#    "update":  ...}                         as above ("mode" is not used: the
+#                                            precondition is a formula on the
+#                                            event, there are no node literals
+#                                            to pair with the vertices)
+#
+# An event in none of an agent's classes is a class of its own. "belief" is
+# the Kripke reading of S_{a,A}: the agent's belief relation on the action
+# goes from an event to the events of its class that it considers possible.
+#
+# The products are defined on complexes, so a Kripke spec is TRANSLATED
+# (``simplicial_actions.action_from_relational``, the functor F on actions:
+# one action node per agent and class) and then follows the same path as a
+# simplicial spec. The translation needs a proper model -- two events nobody
+# tells apart would be one facet -- and refuses the others with that reason.
 # --------------------------------------------------------------------------- #
 from functools import partial  # noqa: E402
 
 from simplicial_actions import (  # noqa: E402
     DEFAULT_MODE,
     MODES,
+    TOP,
+    RelationalAction,
     SimplicialAction,
+    action_from_relational,
     belief_update_model,
     describe_relational_action,
     revision_update_model,
@@ -100,6 +133,18 @@ def blank_action(agents: List[str], name: str = "action") -> dict:
     """An empty action spec with every key the editor and :func:`build_action` expect."""
     return {"name": name, "events": [], "isolated": {a: [] for a in agents},
             "pre": {}, "post": {}, "mode": DEFAULT_MODE, "update": "knowledge"}
+
+
+def blank_kripke_action(agents: List[str], name: str = "action") -> dict:
+    """An empty action spec in the Kripke form (see the header comment)."""
+    spec = blank_action(agents, name)
+    spec.update({"form": "kripke", "classes": {a: [] for a in agents}})
+    return spec
+
+
+def is_kripke(spec: dict) -> bool:
+    """Is the spec written as a Kripke action model? (No ``form`` key = a complex.)"""
+    return spec.get("form") == "kripke"
 
 
 def event_belief(ev: dict, agents: List[str]) -> List[str]:
@@ -151,6 +196,31 @@ ACTION_EXAMPLES = {
             "mode": DEFAULT_MODE, "update": "revision",
         },
     },
+    "mensaje_privado_kripke": {
+        "label": "a tells b whether C, privately · as a Kripke action model",
+        "spec": {
+            "name": "a→b: C (Kripke)",
+            "form": "kripke",
+            # The same action as the one above, written as thesis Def. 4.4:
+            # five events; a cannot tell "arrives" from "lost", b cannot tell
+            # the events in which it hears nothing. What a says is true (the
+            # precondition), and hearing it settles C for b (the postcondition
+            # of the two "arrives" events).
+            "events": [
+                {"name": "C arrives", "pre": "C", "post": "C", "belief": ["a", "b"]},
+                {"name": "C lost", "pre": "C", "post": "", "belief": ["a"]},
+                {"name": "¬C arrives", "pre": "~C", "post": "~C", "belief": ["a", "b"]},
+                {"name": "¬C lost", "pre": "~C", "post": "", "belief": ["a"]},
+                {"name": "nothing", "pre": "", "post": "", "belief": ["a", "b"]},
+            ],
+            "classes": {
+                "a": [["C arrives", "C lost"], ["¬C arrives", "¬C lost"]],
+                "b": [["C lost", "¬C lost", "nothing"]],
+            },
+            "isolated": {"a": [], "b": []}, "pre": {}, "post": {},
+            "mode": DEFAULT_MODE, "update": "revision",
+        },
+    },
 }
 
 
@@ -180,8 +250,184 @@ def _conditions(table: Dict[str, dict]) -> Dict[str, Dict[str, int]]:
 
 
 def spec_atoms(spec: dict) -> List[str]:
-    """Every atom the spec itself names (the literal tables)."""
+    """Every atom the spec itself names (the literal tables, or the events'
+    postconditions in the Kripke form)."""
+    if is_kripke(spec):
+        named = set()
+        for ev in spec.get("events", []):
+            try:
+                named |= set(parse_literals(ev.get("post") or ""))
+            except ValueError:
+                pass    # reported by action_problems; here it just names no atom
+        return sorted(named)
     return sorted(set(spec.get("pre") or {}) | set(spec.get("post") or {}))
+
+
+# --------------------------------------------------------------------------- #
+# The Kripke form
+# --------------------------------------------------------------------------- #
+def parse_literals(text: str) -> Dict[str, int]:
+    """A postcondition typed as literals: ``"P, ~Q"`` -> ``{"P": 1, "Q": 0}``.
+
+    Literals are separated by commas (or ``&`` / ``∧``, since a postcondition
+    is read as a conjunction); a negated one starts with ``~``, ``!`` or ``¬``.
+    Only literals: the postcondition of Def. 4.4 is a factual change, an
+    assignment of truth values to atoms, not a formula to evaluate.
+
+    Raises:
+        ValueError: something that is not a literal, a formula constant used
+            as an atom, or an atom set to both values.
+    """
+    out: Dict[str, int] = {}
+    for part in (text or "").replace("&", ",").replace("∧", ",").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        value = 1
+        while part[:1] in ("~", "!", "¬"):
+            value, part = 1 - value, part[1:].strip()
+        if not part or not all(ch.isalnum() or ch == "_" for ch in part):
+            raise ValueError(
+                f"'{part or text.strip()}' is not a literal: write atoms separated "
+                "by commas, with ~ for the false ones (e.g. P, ~Q)")
+        if part in RESERVED_NAMES:
+            raise ValueError(f"'{part}' is a formula constant, not an atom")
+        if out.get(part, value) != value:
+            raise ValueError(f"atom '{part}' is set to both true and false")
+        out[part] = value
+    return out
+
+
+def kripke_classes(spec: dict, agents: List[str]) -> Dict[str, List[List[str]]]:
+    """Each agent's partition of the events, completed: the classes the spec
+    lists (emptied of names that are not events) plus a singleton for every
+    event it leaves out, in the events' order."""
+    names = [ev.get("name") for ev in spec.get("events", [])]
+    out: Dict[str, List[List[str]]] = {}
+    for a in agents:
+        classes = [[e for e in cls if e in names] for cls in (spec.get("classes") or {}).get(a, [])]
+        classes = [cls for cls in classes if cls]
+        listed = {e for cls in classes for e in cls}
+        out[a] = classes + [[e] for e in names if e not in listed]
+    return out
+
+
+def _kripke_structure_problems(spec: dict, agents: List[str]) -> List[str]:
+    """What is wrong with the events and classes themselves (names, overlaps)."""
+    problems: List[str] = []
+    names = [(ev.get("name") or "").strip() for ev in spec.get("events", [])]
+    if not names:
+        problems.append("the action has no events")
+    if any(not n for n in names):
+        problems.append("an event has no name")
+    repeated = sorted({n for n in names if n and names.count(n) > 1})
+    if repeated:
+        problems.append(f"event name used twice: {', '.join(repeated)}")
+    for a in agents:
+        seen: set = set()
+        for cls in (spec.get("classes") or {}).get(a, []):
+            overlap = sorted(seen & set(cls))
+            if overlap:
+                problems.append(
+                    f"agent '{a}' has {', '.join(overlap)} in two classes; the classes of "
+                    "an agent must be disjoint (it cannot tell apart the events of ONE class)")
+            seen |= set(cls)
+    return problems
+
+
+def build_relational_action(spec: dict, agents: List[str],
+                            atoms: List[str] | None = None) -> RelationalAction:
+    """The Kripke action model a ``"form": "kripke"`` spec describes (Def. 4.4).
+
+    ``atoms`` are the model's atoms, so a precondition may mention them; the
+    atoms the postconditions set are known too.
+
+    Raises:
+        ValueError: a structural problem (see :func:`_kripke_structure_problems`),
+            or a precondition / postcondition that does not parse, naming the event.
+    """
+    problems = _kripke_structure_problems(spec, agents)
+    if problems:
+        raise ValueError("; ".join(problems))
+    events = [ev["name"].strip() for ev in spec["events"]]
+    post: Dict[str, Dict[str, int]] = {}
+    for ev in spec["events"]:
+        try:
+            post[ev["name"].strip()] = parse_literals(ev.get("post") or "")
+        except ValueError as exc:
+            raise ValueError(f"postcondition of event '{ev['name']}': {exc}") from None
+    known = sorted(set(atoms or []) | {p for change in post.values() for p in change})
+    pre: Dict[str, tuple] = {}
+    for ev in spec["events"]:
+        text = (ev.get("pre") or "").strip()
+        try:
+            pre[ev["name"].strip()] = parse_formula(text, agents, known) if text else TOP
+        except ValueError as exc:
+            raise ValueError(f"precondition of event '{ev['name']}': {exc}") from None
+    relations = {
+        a: {(x, y) for cls in classes for x in cls for y in cls}
+        for a, classes in kripke_classes(spec, agents).items()
+    }
+    return RelationalAction(RelationalFrame(agents, events, relations), pre, post, {})
+
+
+def _kripke_to_simplicial(spec: dict, agents: List[str],
+                          atoms: List[str] | None = None) -> SimplicialAction:
+    """A Kripke spec as the simplicial action the products run on (F on actions).
+
+    ``action_from_relational`` gives the complex of events with a knowledge
+    action's ``S_{a,A}`` (every event); the events' "considered possible by"
+    lists then restrict each agent's ``S_{a,A}``, as in the simplicial editor.
+    """
+    action = action_from_relational(build_relational_action(spec, agents, atoms))
+    facet_of = {event: F for F, event in action.event_of_facet.items()}
+    for a in agents:
+        action.belief_facets[a] = {
+            facet_of[ev["name"].strip()] for ev in spec["events"] if a in event_belief(ev, agents)
+        }
+    return action
+
+
+def _preview_kripke(spec: dict, agents: List[str], tag: str = "") -> Path | str:
+    """Draw a Kripke action model AS DEFINED: the events as worlds, each
+    labelled ``name(pre)[post]`` like the action nodes of the complex (thesis
+    p. 50), knowledge as thin lines between the events an agent cannot tell
+    apart, belief as arrows to the ones it considers possible.
+
+    Nothing is validated, as in every live preview: a precondition is shown as
+    typed, and classes that overlap are drawn as the edges they contain.
+    """
+    names: Dict[int, str] = {}
+    for i, ev in enumerate(spec.get("events", [])):
+        label = (ev.get("name") or "").strip() or f"e{i + 1}"
+        pre, post = (ev.get("pre") or "").strip(), (ev.get("post") or "").strip()
+        label += (f"({pre})" if pre else "") + (f"[{post}]" if post else "")
+        while label in names.values():      # two events drawn as one would hide the problem
+            label += "′"
+        names[i] = label
+    if not names:
+        return "add an event to see the action"
+    by_event: Dict[str, List[str]] = {}
+    for i, ev in enumerate(spec["events"]):
+        by_event.setdefault(ev.get("name"), []).append(names[i])
+    knowledge = {a: {(w, w) for w in names.values()} for a in agents}
+    for a in agents:
+        for cls in (spec.get("classes") or {}).get(a, []):
+            members = [w for e in cls for w in by_event.get(e, [])]
+            knowledge[a] |= {(x, y) for x in members for y in members}
+    possible = {a: {names[i] for i, ev in enumerate(spec["events"])
+                    if a in event_belief(ev, agents)} for a in agents}
+    title = "Action as defined (Kripke action model)"
+    if all(possible[a] == set(names.values()) for a in agents):
+        # A knowledge action: one relation per agent, drawn as knowledge.
+        frame = RelationalFrame(agents, names.values(), knowledge, validate=False)
+        return Path(show(frame, _fname("gui_action", tag), title,
+                         output_dir=str(OUTPUTS), logic="S5", highlight_missing=False))
+    belief = {a: {(x, y) for (x, y) in knowledge[a] if y in possible[a]} for a in agents}
+    frame = KnowledgeBeliefFrame(agents, names.values(), knowledge, belief,
+                                 validate=False, axiom_d=False)
+    return Path(show(frame, _fname("gui_action", tag), title,
+                     output_dir=str(OUTPUTS), highlight_missing=False))
 
 
 def _formula_table(spec: dict, agents: List[str], atoms: List[str]):
@@ -197,6 +443,17 @@ def action_problems(spec: dict, agents: List[str], atoms: List[str] | None = Non
     ``atoms`` are the model's atoms, so a formula may mention them; the spec's
     own atoms are always known.
     """
+    if is_kripke(spec):
+        problems = _kripke_structure_problems(spec, agents)
+        if spec.get("update", "knowledge") not in UPDATE_KINDS:
+            problems.append(f"unknown update kind: {spec.get('update')!r}")
+        if problems:
+            return problems
+        try:
+            build_action(spec, agents, atoms)
+        except ValueError as exc:
+            problems.append(str(exc))
+        return problems
     problems = []
     if not spec.get("events"):
         problems.append("the action has no events")
@@ -245,6 +502,8 @@ def preview_action(spec: dict, agents: List[str], tag: str = "") -> Path | str:
         something had gone wrong.
     """
     agents = list(agents)
+    if is_kripke(spec):
+        return _preview_kripke(spec, agents, tag)
     nodes: Dict[str, Node] = {}
     for ev in spec.get("events", []):
         for a, v in ev.get("nodes", {}).items():
@@ -290,7 +549,14 @@ def preview_action(spec: dict, agents: List[str], tag: str = "") -> Path | str:
 
 
 def build_action(spec: dict, agents: List[str], atoms: List[str] | None = None) -> SimplicialAction:
-    """The :class:`SimplicialAction` a spec describes (the core validates it)."""
+    """The :class:`SimplicialAction` a spec describes (the core validates it).
+
+    A spec in the Kripke form is translated (see :func:`_kripke_to_simplicial`),
+    so everything that takes an action -- the products, the descriptions --
+    reads both forms through this one function.
+    """
+    if is_kripke(spec):
+        return _kripke_to_simplicial(spec, agents, atoms)
     events = {ev["name"]: {a: v for a, v in ev.get("nodes", {}).items() if v}
               for ev in spec.get("events", [])}
     # S_{a,A}: per agent, the events whose "belief" list names it
@@ -314,8 +580,18 @@ def describe_action_kripke(spec: dict, agents: List[str], atoms: List[str] | Non
 
     One line per event: its precondition (the conjunction of its nodes'
     literals and formulas), its postcondition, and which events each agent
-    cannot tell apart from it (those sharing the agent's node).
+    cannot tell apart from it (those sharing the agent's node). A spec in the
+    Kripke form is described as written, not through the round trip.
     """
+    if is_kripke(spec):
+        rel = build_relational_action(spec, agents, atoms)
+        lines = [describe_relational_action(rel)]
+        # Who considers what possible, when it is not everybody (S_{a,A}).
+        partial = [(ev["name"], event_belief(ev, agents)) for ev in spec["events"]
+                   if event_belief(ev, agents) != list(agents)]
+        lines += [f"  {name}: considered possible by {', '.join(who) if who else 'nobody'}"
+                  for name, who in partial]
+        return "\n".join(lines)
     return describe_relational_action(to_relational_action(build_action(spec, agents, atoms)))
 
 
