@@ -58,7 +58,7 @@ convergence).
 
 ## Repository
 
-- Tests (`tests/`, 505) and notes (`docs/`) are kept local and git-ignored; the
+- Tests (`tests/`, 622 on 2026-12-13) and notes (`docs/`) are kept local and git-ignored; the
   question of tracking them is open.
 - The GUI executable is built by `.github/workflows/build-gui.yml` on each
   tagged release (see `packaging/README.md`).
