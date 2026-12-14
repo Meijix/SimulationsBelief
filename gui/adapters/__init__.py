@@ -37,7 +37,14 @@ from .relational import (  # noqa: F401
     state_from_frame,
     state_from_relational,
 )
-from .formulas import evaluate_formula, parse_formula  # noqa: F401
+from .formulas import (  # noqa: F401
+    KEYPAD_KEYS,
+    RESERVED_NAMES,
+    evaluate_formula,
+    keypad_groups,
+    modal_keys,
+    parse_formula,
+)
 from .complex import (  # noqa: F401
     build_simplicial,
     doc_from_model,

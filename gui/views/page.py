@@ -196,6 +196,7 @@ class Page:
         self.editor.paint_chips()
         self.editor.paint()
         self.atoms.paint()
+        self.formulas.paint()       # the keypad's K_a / B_a keys follow the agents
         self.actions.paint()        # the event rows follow the active model's agents
         self.preview.update()
 

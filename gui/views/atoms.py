@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from nicegui import ui
 
+from adapters import RESERVED_NAMES
 from theme import ATOMS_HELP, add_field, card, panel_head, take
 
 if TYPE_CHECKING:
@@ -37,6 +38,11 @@ class AtomsView:
         if not name:
             return
         simplicial = state["kind"] == "simplicial"
+        if name in RESERVED_NAMES:
+            # "top" / "bot" are the formula constants: an atom with that name
+            # could be declared but never mentioned in a formula.
+            ui.notify(f"'{name}' is a formula constant, not an atom name", type="warning")
+            return
         if name in (state["vatoms"] if simplicial else state["atoms"]):
             ui.notify(f"atom '{name}' already exists", type="warning")
             return

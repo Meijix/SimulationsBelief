@@ -234,10 +234,72 @@ HEAD_HTML = f"""
                       border-bottom: 1px solid var(--p-line); }}
   .poster-footer a:hover {{ color: var(--p-accent-ink); }}
 
+  /* The formula keypad: small mono keys under a formula field, in groups
+     (connectives, then K_a ..., then B_a ...). A group wraps as a unit, so
+     the operators of one kind stay side by side. Quiet until hovered, like
+     the other in-panel controls. */
+  .formula-keypad {{ display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .9rem; }}
+  .fk-group {{ display: inline-flex; flex-wrap: wrap; gap: .3rem; max-width: 100%; }}
+  .fk-key {{ font-family: 'IBM Plex Mono', 'Menlo', monospace; font-size: .92rem; line-height: 1;
+             min-width: 1.9rem; height: 1.9rem; padding: 0 .45rem; cursor: pointer;
+             color: var(--p-ink); background: transparent;
+             border: 1px solid var(--p-line); border-radius: 3px; }}
+  .fk-key:hover {{ color: var(--p-accent-ink);
+                   border-color: color-mix(in srgb, var(--p-accent) 55%, transparent); }}
+  .fk-key:active {{ background: color-mix(in srgb, var(--p-accent) 16%, transparent); }}
+  .fk-key:focus-visible {{ outline: 2px solid var(--p-accent); outline-offset: 1px; }}
+
   .thin-scroll::-webkit-scrollbar {{ width: 6px; }}
   .thin-scroll::-webkit-scrollbar-thumb {{ background: var(--p-scroll); border-radius: 3px; }}
   .thin-scroll::-webkit-scrollbar-track {{ background: transparent; }}
 </style>
+<script>
+/* Formula keypad (theme.formula_keypad). A key types its text at the caret of
+   a formula field, entirely in the browser: no round trip per symbol.
+
+   Which field: the focused one if it is a formula field of the key's own
+   panel (.formula-scope); otherwise the last one that had the focus there;
+   otherwise the panel's first. The press itself must not move the focus --
+   the caret would be lost, and a field that saves on blur would repaint the
+   panel under the click -- hence the preventDefault on mousedown.
+
+   The synthetic "input" event is what Quasar's field listens to, so the value
+   reaches the server exactly as if it had been typed. */
+(function () {{
+  if (window.__formulaKeypad) return;
+  window.__formulaKeypad = true;
+  let last = null;
+  const field = el => (el && el.matches && el.matches('.formula-input input')) ? el : null;
+  document.addEventListener('focusin', e => {{ const f = field(e.target); if (f) last = f; }});
+  document.addEventListener('mousedown', e => {{
+    if (e.target.closest && e.target.closest('.fk-key')) e.preventDefault();
+  }});
+  document.addEventListener('click', e => {{
+    const key = e.target.closest && e.target.closest('.fk-key');
+    if (!key) return;
+    const scope = key.closest('.formula-scope') || document;
+    let el = field(document.activeElement);
+    if (!el || !scope.contains(el)) {{
+      el = (last && last.isConnected && scope.contains(last))
+        ? last : scope.querySelector('.formula-input input');
+    }}
+    if (!el || el.disabled || el.readOnly) return;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? start;
+    // data-pad says where the key wants a blank (" ∧ ", "K_a "): the blanks
+    // cannot travel inside data-insert, the HTML sanitizer trims attribute
+    // values. Do not double a blank that is already there, and do not open
+    // the formula with one.
+    const pad = key.dataset.pad || '';
+    let text = key.dataset.insert || '';
+    if (pad.includes('b') && start > 0 && el.value[start - 1] !== ' ') text = ' ' + text;
+    if (pad.includes('a') && el.value[end] !== ' ') text += ' ';
+    el.focus();
+    el.setRangeText(text, start, end, 'end');
+    el.dispatchEvent(new Event('input', {{ bubbles: true }}));
+  }});
+}})();
+</script>
 """
 
 
@@ -257,16 +319,17 @@ ATOMS_HELP = {
     ),
 }
 _FORMULA_WORLDS = (
-    "Syntax: declared atoms, `K_a`, `B_a`, `~`/`¬`, `&`, `|`, `->`, "
-    "`bot`, parentheses. Evaluated **world by world** on the model already "
-    "completed by the closures."
+    "Syntax: declared atoms, `K_a`, `B_a` (they nest: `K_a B_b ~K_a p`), "
+    "`~`/`¬`, `&`/`∧`, `|`/`∨`, `->`/`→`, `top`/`⊤`, `bot`/`⊥`, parentheses. "
+    "Evaluated **world by world** on the model already completed by the closures."
 )
 FORMULA_HELP = {
     "kb": _FORMULA_WORLDS, "knowledge": _FORMULA_WORLDS, "belief": _FORMULA_WORLDS,
     "simplicial": (
-        "Syntax: declared atoms, `K_a`, `B_a`, `~`/`¬`, `&`, `|`, `->`, "
-        "`bot`, parentheses. Evaluated **facet by facet** with the vertex-based "
-        "semantics; the complex must be valid."
+        "Syntax: declared atoms, `K_a`, `B_a` (they nest: `K_a B_b ~K_a p`), "
+        "`~`/`¬`, `&`/`∧`, `|`/`∨`, `->`/`→`, `top`/`⊤`, `bot`/`⊥`, parentheses. "
+        "Evaluated **facet by facet** with the vertex-based semantics; the "
+        "complex must be valid."
     ),
 }
 
@@ -286,6 +349,42 @@ def pre(text: str, classes: str = "text-xs", margin: bool = True):
     """A ``<pre>`` block with ``text`` escaped (a formula error may contain ``<end>``)."""
     style = "white-space:pre-wrap" + ("" if margin else ";margin:0")
     return ui.html(f"<pre style='{style}' class='{classes}'>{html.escape(text)}</pre>")
+
+
+def formula_keypad(groups):
+    """The on-screen keys of a formula field: connectives, then modal operators.
+
+    ``groups`` is a list of key groups, each key a ``(label, inserted text,
+    tooltip)`` triple (``adapters.keypad_groups``). A key types into the
+    formula field of the panel it sits in: mark the panel with the class
+    ``formula-scope`` and each field with ``formula-input``; the script in
+    ``HEAD_HTML`` does the rest in the browser.
+
+    Plain ``<button>`` elements in one ``ui.html`` rather than a ``ui.button``
+    per key: a row of twenty Quasar buttons is twenty components to mount and
+    twenty server handlers for something that never needs the server. Labels
+    come from agent names, so everything is escaped. Returns the element, so
+    the caller can replace its content when the agents change
+    (:func:`formula_keypad_html`).
+    """
+    return ui.html(formula_keypad_html(groups)).classes("w-full")
+
+
+def formula_keypad_html(groups) -> str:
+    """The markup of :func:`formula_keypad`."""
+    def key(label: str, text: str, tip: str) -> str:
+        # The blanks around the text go in ``data-pad`` ("b" before, "a"
+        # after): the client-side sanitizer trims attribute values, so
+        # " ∧ " would arrive as "∧". The script puts them back.
+        pad = ("b" if text.startswith(" ") else "") + ("a" if text.endswith(" ") else "")
+        return (f'<button type="button" class="fk-key" data-insert="{html.escape(text.strip())}" '
+                f'data-pad="{pad}" title="{html.escape(tip)}">{html.escape(label)}</button>')
+
+    body = "".join(
+        '<span class="fk-group">' + "".join(key(*k) for k in group) + "</span>"
+        for group in groups if group
+    )
+    return f'<div class="formula-keypad" role="group" aria-label="formula symbols">{body}</div>'
 
 
 def add_field(label: str, on_add, color: str | None = None):

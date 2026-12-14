@@ -23,11 +23,62 @@ from .relational import build_general, seeds_from_editor
 #     and     := unary ( ('&'|'∧') unary )*
 #     unary   := ('~'|'!'|'¬') unary
 #              | K_<agent> unary | B_<agent> unary
-#              | '(' formula ')' | 'bot' | '⊥' | <atom>
+#              | '(' formula ')' | 'bot' | '⊥' | 'top' | '⊤' | <atom>
 #
 # Modal operators bind like negation (K_a p & q  ==  (K_a p) & q), which is
-# the convention the thesis uses when dropping parentheses.
+# the convention the thesis uses when dropping parentheses. They nest freely,
+# since the operand of a modal is again a `unary`: K_a B_b ~K_a p.
+#
+# `bot`/`⊥` (falsum) and `top`/`⊤` (verum, the abbreviation ⊥ -> ⊥) are the two
+# constants. Their ASCII spellings are RESERVED: they are never read as atoms,
+# and the atom editors refuse to declare them (``RESERVED_NAMES``).
 # ---------------------------------------------------------------------------
+RESERVED_NAMES = {"bot": ("bot",), "⊥": ("bot",), "top": ("top",), "⊤": ("top",)}
+
+# What the on-screen keypad of the formula fields inserts (``theme.formula_keypad``):
+# the unicode spelling, each one accepted by the tokenizer below. Binary
+# connectives carry their spaces, so a formula built by clicking reads well.
+KEYPAD_KEYS = (
+    ("¬", "¬", "not  (also ~ or !)"),
+    ("∧", " ∧ ", "and  (also &)"),
+    ("∨", " ∨ ", "or  (also |)"),
+    ("→", " → ", "implies  (also ->)"),
+    ("⊤", "⊤", "top: always true  (also top)"),
+    ("⊥", "⊥", "bottom: always false  (also bot)"),
+    ("(", "(", "open parenthesis"),
+    (")", ")", "close parenthesis"),
+)
+
+
+def modal_keys(agents: List[str], kind: str = "kb") -> List[Tuple[str, str, str]]:
+    """The keypad's modal keys, ``(label, inserted text, tooltip)`` per agent.
+
+    Only the operators the model kind has: a knowledge-only model has no
+    ``B_a`` and a belief-only one no ``K_a`` (the evaluator refuses them, see
+    :func:`evaluate_formula`), so offering the key would be offering an error.
+    The trailing space is what keeps two clicks from gluing into ``K_aB_b``.
+    """
+    tags = {"knowledge": "K", "belief": "B"}.get(kind, "KB")
+    reads = {"K": "knows", "B": "believes"}
+    return [(f"{tag}_{agent}", f"{tag}_{agent} ", f"{agent} {reads[tag]} that ...")
+            for tag in tags for agent in agents]
+
+
+def keypad_groups(agents: List[str], kind: str = "kb") -> List[List[Tuple[str, str, str]]]:
+    """The whole keypad for a model: the connectives, then one group per modal
+    operator (every ``K_a``, then every ``B_a``). A group stays together on
+    screen, so the knowledge keys and the belief keys read as two rows of the
+    same shape instead of one list broken wherever the panel ends."""
+    modal = modal_keys(agents, kind)
+    groups = [list(KEYPAD_KEYS)]
+    for tag in "KB":
+        keys = [k for k in modal if k[0].startswith(tag + "_")]
+        if keys:
+            groups.append(keys)
+    return groups
+
+
+
 # An atom is any alphanumeric name, INCLUDING one that starts with a digit
 # ("1", "42", "3p"): the thesis writes atoms as bare numerals in several
 # examples, and nothing in the grammar competes for a numeral, so there is no
@@ -36,11 +87,16 @@ from .relational import build_general, seeds_from_editor
 # of the formula as one unrecognised symbol.
 _ATOM = r"[A-Za-z0-9][A-Za-z0-9_]*"
 
+# The agent of a modal is read LAZILY up to the next modal or the first
+# non-alphanumeric character, so nested modals written without a space split
+# where they should: "K_aB_b p" is K_a B_b p, not an agent "aB" followed by an
+# unreadable "_b". An agent name ending in K or B is still read whole unless a
+# "_" follows it, which was never a formula.
 _TOKEN = re.compile(
     r"\s*(?:"
-    r"(?P<modal>[KB]_[A-Za-z0-9]+)"
+    r"(?P<modal>[KB]_[A-Za-z0-9]+?(?=[KB]_|[^A-Za-z0-9]|$))"
     r"|(?P<imp>->|→)"
-    r"|(?P<sym>[()&|~!¬⊥∧∨])"
+    r"|(?P<sym>[()&|~!¬⊥⊤∧∨])"
     r"|(?P<name>" + _ATOM + r")"
     r")"
 )
@@ -102,6 +158,13 @@ def parse_formula(text: str, agents: List[str], atoms: List[str]):
 
     def parse_unary():
         tok = eat()
+        if tok == "<end>":
+            # An operator with nothing after it ("K_a", "p &", "~"): say what
+            # is missing instead of showing the parser's own sentinel.
+            raise ValueError(
+                f"the formula is incomplete: something is missing after '{tokens[i - 2]}'"
+                if i >= 2 else "write a formula, e.g.  B_a p & ~K_a p"
+            )
         if tok in ("~", "!", "¬"):
             return ("not", parse_unary())
         if len(tok) > 2 and tok[0] in "KB" and tok[1] == "_":
@@ -127,11 +190,12 @@ def parse_formula(text: str, agents: List[str], atoms: List[str]):
             return (tok[0], agent, parse_unary())
         if tok == "(":
             node = parse_imp()
-            if eat() != ")":
+            if peek() != ")":
                 raise ValueError("missing closing parenthesis ')'")
+            eat()
             return node
-        if tok in ("bot", "⊥"):
-            return ("bot",)
+        if tok in RESERVED_NAMES:
+            return RESERVED_NAMES[tok]
         if re.fullmatch(_ATOM, tok):
             if tok not in atoms:
                 raise ValueError(
