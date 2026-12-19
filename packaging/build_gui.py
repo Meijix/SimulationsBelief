@@ -47,6 +47,15 @@ def main() -> None:
         "--noconfirm", "--clean",
         "--paths", str(ROOT), "--paths", str(ROOT / "gui"),
         "--collect-data", "plotly",
+        # matplotlib picks the backend for savefig from the file extension and
+        # imports it then, so PyInstaller's analysis never sees it. The GUI
+        # draws the simplicial figures (visualization._show_simplicial) as SVG
+        # on screen and PNG for export (Agg, always bundled); without the SVG
+        # backend the frozen run fails at step 3 with "No module named
+        # 'matplotlib.backends.backend_svg'". The PDF backend is cheap
+        # insurance for any .pdf figure.
+        "--hidden-import", "matplotlib.backends.backend_svg",
+        "--hidden-import", "matplotlib.backends.backend_pdf",
     ]
     for data in datas:
         command += ["--add-data", data]

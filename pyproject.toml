@@ -9,7 +9,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "simulationsbelief"
-version = "0.1.0"
+version = "0.2.0"
 description = "Simulations of relational and simplicial models for knowledge and belief, their translations, and simplicial actions (Sink's thesis)"
 readme = "README.md"
 requires-python = ">=3.11"
