@@ -9,23 +9,48 @@ Philip Sink's PhD thesis. Companion code to the thesis and to the article in
 ## The GUI without installing anything
 
 Download the executable for your system from the
-[Releases](https://github.com/Meijix/SimulationsBelief/releases) page and
-double-click it: it starts a local server and opens the GUI in your browser.
-Figures, saved workspaces and your settings go to a `SimulationsBelief` folder
-in your home directory. The Windows build ships with Graphviz inside; on macOS
-install it once with `brew install graphviz`.
+[Releases](https://github.com/Meijix/SimulationsBelief/releases) page. It
+starts a local server and opens the GUI in your browser. Figures, saved
+workspaces and your settings go to a `SimulationsBelief` folder in your home
+directory.
+
+- **Windows** (`SimulationsBelief-windows.exe`): double-click it. Graphviz is
+  inside.
+- **macOS** (`SimulationsBelief-macos`): install Graphviz once with
+  `brew install graphviz`. The file is not signed, so start it from Terminal:
+
+  ```bash
+  cd ~/Downloads
+  chmod +x SimulationsBelief-macos
+  xattr -d com.apple.quarantine SimulationsBelief-macos
+  ./SimulationsBelief-macos
+  ```
 
 The GUI is a workspace: several model documents open at once (blank, duplicated,
 renamed, compared side by side), each of one kind: knowledge and belief,
 knowledge only, belief only, or a simplicial complex typed directly. Agents,
 worlds, classes, believed worlds and atoms are entered as chips; a live preview
 draws the model as entered; an example library loads the models of the thesis,
-the poster and the examples; a formula evaluator runs on the result. Figures:
-relational model, proper model, 2-D complex, interactive 3-D complex and the
-Hasse lattice, downloadable as PNG. The *Actions* tab defines simplicial actions
-and applies the four update kinds of the thesis (knowledge, belief, revision,
-revision with memory) to the active model. Workspaces are saved under
-`saved_models/` (see its README). Step-by-step tutorial: `docs/15`.
+the poster and the examples. A formula evaluator runs on the result; under
+each formula field a keypad inserts the connectives, ⊤ and ⊥, and the `K_a` /
+`B_a` operators of the model's agents, which nest freely (`K_a B_b ~K_a p`).
+Figures: relational model, proper model, 2-D complex, interactive 3-D complex
+and the Hasse lattice, downloadable as PNG. After a run, each computed model
+(the proper model and the complex, or the Kripke model of a direct complex)
+opens as a new document that can be edited and run again.
+
+The *Actions* tab defines an action either as a complex of events or as a
+Kripke action model (events, each agent's partition, a precondition formula
+and literal postconditions per event), and applies the four update kinds of
+the thesis (knowledge, belief, revision, revision with memory) to the active
+model. Workspaces are saved under `saved_models/` (see its README).
+Step-by-step tutorial: `docs/15`.
+
+## Videos
+
+Narrated explainers in Spanish, with subtitles: how the repository is built,
+Philip Sink's thesis in full, and the NASA memorandum by Sink and Goodloe, at
+<https://meijix.github.io/SimulationsBelief/>.
 
 ## Install from source
 
@@ -77,6 +102,7 @@ import hasse; hasse.show(sm, "name", facets_and_vertices=True)   # the face latt
 | `paper/`, `poster/`, `Presentation/` | the article, the Coloquio poster and a talk, with their figure scripts |
 | `references/` | the source PDFs |
 | `packaging/` | how the GUI executable is built (`.github/workflows/build-gui.yml` builds it on each release) |
+| `site/` | the video page, published to GitHub Pages by `.github/workflows/pages.yml` |
 | `outputs/` | every generated figure (git-ignored) |
 
 ## Authors and license
