@@ -265,6 +265,62 @@
      "youtube": "_krfoPiicek"
     }
    ]
+  },
+  {
+   "clave": "bis",
+   "titulo": "La algorítmica de la bisimilaridad",
+   "texto": "El capítulo «The Algorithmics of Bisimilarity» de Luca Aceto, Anna Ingólfsdóttir y Jiří Srba: cinco partes que explican a fondo la bisimilaridad, los algoritmos de Kanellakis–Smolka y Paige–Tarjan, la versión simbólica, los juegos y la P-dureza, y un panorama con las ideas generales del resto.",
+   "lista": "PLHYU4Ce3sF9c",
+   "videos": [
+    {
+     "clave": "bis01",
+     "numero": "01",
+     "titulo": "El esqueleto del algoritmo",
+     "subtitulo": "Bisimilaridad, aproximantes y particiones · §0.1–0.2.1, pp. 4–9",
+     "duracion": 1237,
+     "youtube": "EVHEAJQWaZ8"
+    },
+    {
+     "clave": "bis02",
+     "numero": "02",
+     "titulo": "El algoritmo de Kanellakis y Smolka",
+     "subtitulo": "Divisores, la función split y el tiempo O(nm) · §0.2.2, pp. 9–13",
+     "duracion": 1668,
+     "youtube": "JxlfZCt0ZLU"
+    },
+    {
+     "clave": "bis03",
+     "numero": "03",
+     "titulo": "El algoritmo de Paige y Tarjan",
+     "subtitulo": "Particiones estables, división en tres y O(m log n) · §0.2.3, pp. 14–20",
+     "duracion": 2593,
+     "youtube": "7kR_Fl-Hekg"
+    },
+    {
+     "clave": "bis04",
+     "numero": "04",
+     "titulo": "Bisimilaridad simbólica y equivalencias débiles",
+     "subtitulo": "Diagramas de decisión binaria y saturación · §0.2.4–0.2.5, pp. 20–25",
+     "duracion": 1985,
+     "youtube": "OaM6_XxJNPc"
+    },
+    {
+     "clave": "bis05",
+     "numero": "05",
+     "titulo": "Juegos y P-dureza",
+     "subtitulo": "El juego de Atacante y Defensor y la reducción desde circuitos · §0.3.1–0.3.2, pp. 25–31",
+     "duracion": 2365,
+     "youtube": "wMHM7riONiQ"
+    },
+    {
+     "clave": "bis06",
+     "numero": "06",
+     "titulo": "Panorama: lo que queda del capítulo",
+     "subtitulo": "Las ideas generales de §0.3.2–§0.5: una acción, redes de procesos, sistemas infinitos, verificación · pp. 32–68",
+     "duracion": 2251,
+     "youtube": "hZmV32fqeqM"
+    }
+   ]
   }
  ]
 }
