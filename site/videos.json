@@ -1,0 +1,270 @@
+{
+ "titulo": "SimulationsBelief: los videos",
+ "repositorio": "https://github.com/Meijix/SimulationsBelief",
+ "series": [
+  {
+   "clave": "repo",
+   "titulo": "El repositorio: cómo está hecho y por qué",
+   "texto": "Cada capítulo toma un eslabón del código: la teoría que implementa, las funciones y clases, las estructuras de datos, por qué así, y qué se hacía antes.",
+   "lista": "PLcBDwMiQU8zQ",
+   "videos": [
+    {
+     "clave": "cap01",
+     "numero": "01",
+     "titulo": "Panorama",
+     "subtitulo": "El problema, el ejemplo guía y la cadena completa",
+     "duracion": 468,
+     "youtube": "NTFqojf9fwI"
+    },
+    {
+     "clave": "cap02",
+     "numero": "02",
+     "titulo": "Modelos relacionales",
+     "subtitulo": "Marcos validados, axiomas y clausuras",
+     "duracion": 1722,
+     "youtube": "Ft8whxQQJJI"
+    },
+    {
+     "clave": "cap03",
+     "numero": "03",
+     "titulo": "Conocimiento y creencia",
+     "subtitulo": "El par (R, Q), los casos de entrada y la convención del silencio",
+     "duracion": 1675,
+     "youtube": "YJQt07PHWl8"
+    },
+    {
+     "clave": "cap04",
+     "numero": "04",
+     "titulo": "Propiedad: copiar y sesgar",
+     "subtitulo": "Por qué tres mundos se vuelven nueve, y cómo se comprueba",
+     "duracion": 1749,
+     "youtube": "vyDn8Rky-dg"
+    },
+    {
+     "clave": "cap05",
+     "numero": "05",
+     "titulo": "La traducción y su inversa",
+     "subtitulo": "to_simplicial, to_relational y la equivalencia de categorías",
+     "duracion": 1483,
+     "youtube": "ysd-aC4vLzs"
+    },
+    {
+     "clave": "cap06",
+     "numero": "06",
+     "titulo": "La lógica sobre el complejo",
+     "subtitulo": "Fórmulas, asignaciones de tres valores y el lema de verdad",
+     "duracion": 1743,
+     "youtube": "u2HAC8Yc-3I"
+    },
+    {
+     "clave": "cap07",
+     "numero": "07",
+     "titulo": "Las figuras",
+     "subtitulo": "Tres motores, dos layouts y un retículo de caras",
+     "duracion": 2022,
+     "youtube": "IDucIff8bow"
+    },
+    {
+     "clave": "cap08",
+     "numero": "08",
+     "titulo": "Anuncio y revisión",
+     "subtitulo": "Qué pasa con una creencia cuando su mundo desaparece",
+     "duracion": 1312,
+     "youtube": "T_yOUDsiuoM"
+    },
+    {
+     "clave": "cap09",
+     "numero": "09",
+     "titulo": "Modelos de acción",
+     "subtitulo": "Acciones como complejos, tres productos y el lado de Kripke",
+     "duracion": 1974,
+     "youtube": "0RSDf3rLH1M"
+    },
+    {
+     "clave": "cap10",
+     "numero": "10",
+     "titulo": "La interfaz",
+     "subtitulo": "Arquitectura, estado, figuras en vivo, temas y ejecutable",
+     "duracion": 1310,
+     "youtube": "lCteLXAzJjs"
+    },
+    {
+     "clave": "cap10b",
+     "numero": "10b",
+     "titulo": "La interfaz, región por región",
+     "subtitulo": "Las vistas, los editores, los resultados, las fórmulas y las acciones",
+     "duracion": 1981,
+     "youtube": "26nskE3bAds"
+    },
+    {
+     "clave": "cap11",
+     "numero": "11",
+     "titulo": "Cómo se verifica",
+     "subtitulo": "Pruebas, reproducción y lo que queda pendiente",
+     "duracion": 1603,
+     "youtube": "8otiI6BgwbM"
+    }
+   ]
+  },
+  {
+   "clave": "tesis",
+   "titulo": "La tesis de Philip Sink",
+   "texto": "New Models for Epistemic Modal Logic in Simplicial Complexes and Their Applications (Carnegie Mellon, 2026), completa: cada definición, cada resultado con su demostración, cada ejemplo.",
+   "lista": "PLMNP0bmbuBH8",
+   "videos": [
+    {
+     "clave": "tesis01",
+     "numero": "01",
+     "titulo": "La perspectiva de las perspectivas",
+     "subtitulo": "Qué se propone la tesis y qué hace falta para leerla · pp. 1–8",
+     "duracion": 3017,
+     "youtube": "_ej7pxHzEEo"
+    },
+    {
+     "clave": "tesis02",
+     "numero": "02",
+     "titulo": "Creencia en complejos simpliciales",
+     "subtitulo": "La semántica del capítulo 2 y su puente con los modelos relacionales · §2.2–2.3",
+     "duracion": 2658,
+     "youtube": "8ppPt3jNe0Y"
+    },
+    {
+     "clave": "tesis03",
+     "numero": "03",
+     "titulo": "Corrección y completitud",
+     "subtitulo": "La axiomatización del capítulo 2 y las otras propuestas · §2.4–2.6",
+     "duracion": 2509,
+     "youtube": "k60BdY9brP0"
+    },
+    {
+     "clave": "tesis04",
+     "numero": "04",
+     "titulo": "Átomos en los vértices",
+     "subtitulo": "La perspectiva de las perspectivas y la semántica del capítulo 3 · §3.1–3.3",
+     "duracion": 3129,
+     "youtube": "xs5IMeHvHo0"
+    },
+    {
+     "clave": "tesis05",
+     "numero": "05",
+     "titulo": "El concepto de revisión",
+     "subtitulo": "Condicionar, revisar y la cercanía entre mundos · §3.4",
+     "duracion": 2249,
+     "youtube": "4hETMeCvM5c"
+    },
+    {
+     "clave": "tesis06",
+     "numero": "06",
+     "titulo": "Semántica simplicial de la revisión",
+     "subtitulo": "La definición, los ejemplos, la memoria y las demostraciones · §3.5–3.7",
+     "duracion": 2703,
+     "youtube": "VzClbCLdK-g"
+    },
+    {
+     "clave": "tesis07",
+     "numero": "07",
+     "titulo": "Complejos y protocolos",
+     "subtitulo": "La semántica simplicial del capítulo 4 y la noción topológica de protocolo · §4.1–4.3",
+     "duracion": 2008,
+     "youtube": "at0wsRWcx98"
+    },
+    {
+     "clave": "tesis08",
+     "numero": "08",
+     "titulo": "Modelos de acción y protocolos",
+     "subtitulo": "De la lógica epistémica dinámica al mapa Ξ · §4.4",
+     "duracion": 2498,
+     "youtube": "PSlpTq7Uw6A"
+    },
+    {
+     "clave": "tesis09",
+     "numero": "09",
+     "titulo": "Acciones simpliciales",
+     "subtitulo": "Acciones para la creencia, protocolos de creencia y revisión en el producto · §4.5",
+     "duracion": 3375,
+     "youtube": "7n4aEwiNeg8"
+    },
+    {
+     "clave": "tesis10",
+     "numero": "10",
+     "titulo": "Ventajas, demostraciones y conclusión",
+     "subtitulo": "Lo que queda demostrado y lo que queda abierto · §4.6–4.8, cap. 5",
+     "duracion": 3090,
+     "youtube": "MnBsghQvtnk"
+    }
+   ]
+  },
+  {
+   "clave": "nasa",
+   "titulo": "El memorando de la NASA",
+   "texto": "Sink y Goodloe, A New Semantics for Belief Revision in Simplicial Complexes (NASA/TM–20260004926), completo, hasta el protocolo de chismes.",
+   "lista": "PLS2SySexLIPQ",
+   "videos": [
+    {
+     "clave": "nasa01",
+     "numero": "01",
+     "titulo": "Fallas transitorias y protocolos de chismes",
+     "subtitulo": "El problema, los trabajos relacionados y la semántica de Kripke · §1–4",
+     "duracion": 2855,
+     "youtube": "djqPicU7IR0"
+    },
+    {
+     "clave": "nasa02",
+     "numero": "02",
+     "titulo": "Semántica simplicial para la creencia",
+     "subtitulo": "Complejos, perspectivas, tres valores y el subcomplejo de cada agente · §5.1",
+     "duracion": 2620,
+     "youtube": "49ym4W5pUZQ"
+    },
+    {
+     "clave": "nasa03",
+     "numero": "03",
+     "titulo": "Revisión de creencias en complejos simpliciales",
+     "subtitulo": "De la idea informal a la definición · §5.2–5.3",
+     "duracion": 3365,
+     "youtube": "a_jw6lz0VYc"
+    },
+    {
+     "clave": "nasa04",
+     "numero": "04",
+     "titulo": "Modelos de acción",
+     "subtitulo": "Del producto de Kripke al simplicial, y la revisión dentro de la acción · §6",
+     "duracion": 3195,
+     "youtube": "GLzcH8BkcUM"
+    },
+    {
+     "clave": "nasa05",
+     "numero": "05",
+     "titulo": "Los ejemplos, paso a paso",
+     "subtitulo": "Cada ejemplo de la sección 7, a mano y con el programa · §7",
+     "duracion": 2379,
+     "youtube": "_ZwQipUZnUY"
+    },
+    {
+     "clave": "nasa06",
+     "numero": "06",
+     "titulo": "El protocolo de chismes",
+     "subtitulo": "Tolerar una señal y su contraria con revisión de creencias · §8–10",
+     "duracion": 3200,
+     "youtube": "SmQFSpJAQQ0"
+    }
+   ]
+  },
+  {
+   "clave": "aparte",
+   "titulo": "Aparte",
+   "texto": "",
+   "lista": "PLTyCpi4ax8MA",
+   "videos": [
+    {
+     "clave": "lecturas",
+     "numero": "",
+     "titulo": "Dos lecturas",
+     "subtitulo": "El mismo repositorio para alguien de computación y para alguien de filosofía",
+     "duracion": 352,
+     "youtube": "_krfoPiicek"
+    }
+   ]
+  }
+ ]
+}
